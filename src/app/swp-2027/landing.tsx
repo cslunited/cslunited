@@ -218,6 +218,7 @@ export function Landing() {
 
       {/* Intro: la fecha gigante sobre negro deja ver la portada (vídeo de batallas) a través de las cifras;
           luego se amplía y se abre a la portada. Solo CSS: también funciona sin JS y no deja hacer scroll mientras dura. */}
+      <div aria-hidden className="landing-flash" />
       <div aria-hidden className="date-intro fixed inset-0 z-[100] grid place-items-center bg-black mix-blend-multiply">
         <p className={`${display} date-intro-text text-[clamp(4rem,17vw,15rem)] leading-none text-white`}>28.07.27</p>
       </div>
