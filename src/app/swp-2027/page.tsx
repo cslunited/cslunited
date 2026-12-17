@@ -10,7 +10,7 @@ import { VenueMap } from "./venue-map";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
-  description: "Shuffle Warriors Perú 2027: meet up, rave, workshops y torneo de Shuffle y Open Style en Lima. Organiza CSL United.",
+  description: "Shuffle Warriors Perú 2027: meet up, rave, workshops y torneo de Cutting Shapes, Shuffle, Open Style y Fem en Lima. Organiza CSL United.",
 };
 
 // Cambia esto por la fecha real (ej. "2027-10-09T16:00:00-05:00") y aparecerá la cuenta atrás.
@@ -40,15 +40,16 @@ const DANCER_PHOTOS = [
 // Rellena name/country/photo cuando se revele cada juez.
 type Judge = { category: string; name: string | null; country: string | null; photo: string | null };
 const judges: Judge[] = [
-  { category: "Shuffle 1vs1", name: null, country: null, photo: null },
-  { category: "Shuffle 2vs2", name: null, country: null, photo: null },
+  { category: "CS / Shuffle 1vs1", name: null, country: null, photo: null },
+  { category: "CS / Shuffle 2vs2", name: null, country: null, photo: null },
   { category: "Open Style 1vs1", name: null, country: null, photo: null },
+  { category: "Fem 1vs1", name: null, country: null, photo: null },
 ];
 
 const stats = [
   { icon: Users, value: "+1.3K", label: "Comunidad", text: "Bailarines y fans que siguen a CSL United en Instagram." },
   { icon: Globe2, value: "6 países", label: "En el jurado", text: "Perú, Colombia, Argentina, Chile, Brasil y EE. UU. en las ediciones 2024 y 2025." },
-  { icon: Trophy, value: "3", label: "Categorías", text: "Shuffle 1vs1, Shuffle 2vs2 y Open Style 1vs1." },
+  { icon: Trophy, value: "4", label: "Categorías", text: "Cutting Shapes / Shuffle 1vs1 y 2vs2, Open Style 1vs1 y Fem 1vs1." },
 ];
 
 const program = [
@@ -59,13 +60,14 @@ const program = [
 ];
 
 const categories = [
-  { name: "Shuffle 1vs1", text: "Velocidad, control y creatividad, uno contra uno." },
-  { name: "Shuffle 2vs2", text: "Coordinación y química de equipo, frente a frente." },
+  { name: "Cutting Shapes / Shuffle 1vs1", text: "Velocidad, control y creatividad, uno contra uno." },
+  { name: "Cutting Shapes / Shuffle 2vs2", text: "Coordinación y química de equipo, frente a frente." },
   { name: "Open Style 1vs1", text: "Cualquier estilo, una sola pista. Gana quien mejor se adueñe de la música." },
+  { name: "Fem 1vs1", text: "La categoría femenina: batallas uno contra uno entre bailarinas." },
 ];
 
 const tickets = [
-  { name: "Torneo", note: "Una categoría a elegir", perks: ["Inscripción a Shuffle 1vs1, 2vs2 u Open Style"] },
+  { name: "Torneo", note: "Una categoría a elegir", perks: ["Inscripción a CS / Shuffle 1vs1 o 2vs2, Open Style o Fem"] },
   { name: "Full Pass", note: "Todo el evento", perks: ["Inscripción al torneo", "Workshops", "Rave"], featured: true },
   { name: "Workshops", note: "Todos los niveles", perks: ["Acceso a los workshops"] },
 ];
@@ -120,7 +122,7 @@ function JudgePoster({ category, name, country, photo }: Judge) {
       </p>
       <p
         aria-hidden
-        className={`${display} absolute inset-x-0 top-[18%] -z-10 text-center text-[5.5rem] leading-[0.8] text-transparent opacity-60 [-webkit-text-stroke:2px_#ffd0d8]`}
+        className={`${display} absolute inset-x-0 top-[18%] -z-10 text-center text-[5.5rem] lg:text-[4.5rem] leading-[0.8] text-transparent opacity-60 [-webkit-text-stroke:2px_#ffd0d8]`}
       >
         SWP<br />SWP<br />SWP
       </p>
@@ -130,7 +132,7 @@ function JudgePoster({ category, name, country, photo }: Judge) {
       )}
       <div className="mt-auto p-5 text-center">
         {country && <p className="text-sm font-semibold text-white">{country}</p>}
-        <h3 className={`${display} text-3xl leading-none text-[#3b0a12] [-webkit-text-stroke:1px_#ff4159] [paint-order:stroke_fill] sm:text-4xl`}>
+        <h3 className={`${display} text-3xl leading-none text-[#3b0a12] [-webkit-text-stroke:1px_#ff4159] [paint-order:stroke_fill] sm:text-4xl lg:text-3xl`}>
           {shown}
         </h3>
       </div>
@@ -229,7 +231,7 @@ export default function Swp2027() {
           <span aria-hidden className="streak pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/80 to-transparent mix-blend-overlay" />
         </h1>
         <p className="rise max-w-md text-base font-semibold text-white sm:text-lg" style={{ "--d": "700ms" } as React.CSSProperties}>
-          Shuffle Warriors Perú · Lima. El torneo de Shuffle y Open Style de CSL United.
+          Shuffle Warriors Perú · Lima. El torneo de Cutting Shapes y Shuffle de CSL United.
         </p>
         <div className="rise" style={{ "--d": "850ms" } as React.CSSProperties}>
           <Countdown target={EVENT_DATE} />
@@ -286,7 +288,7 @@ export default function Swp2027() {
         className="grain relative isolate overflow-hidden px-5 py-28 text-center bg-[radial-gradient(ellipse_at_center,#c8102e_0%,#5a0814_45%,#140306_80%)]"
       >
         <Title className="text-5xl sm:text-8xl">Nos vemos en la pista</Title>
-        <ul className="mx-auto mt-14 grid max-w-5xl gap-10 sm:grid-cols-3">
+        <ul className="mx-auto mt-14 grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {categories.map((c) => (
             <li key={c.name}>
               <h3 className={`${display} text-2xl text-[#eecf8f]`}>{c.name}</h3>
@@ -319,7 +321,7 @@ export default function Swp2027() {
       <section id="jueces" className="mx-auto max-w-6xl px-5 py-24">
         <Title>Jueces</Title>
         <p className="mt-3 max-w-prose text-white/75">Jurado nacional e internacional. Los revelamos uno a uno en nuestro Instagram.</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-3">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {judges.map((j) => (
             <JudgePoster key={j.category} {...j} />
           ))}

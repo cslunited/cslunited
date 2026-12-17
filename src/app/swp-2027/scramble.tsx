@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#⚡/";
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/";
 
 /** Texto que se arma letra a letra al entrar en pantalla. Sin JS se ve el texto final. */
 export function Scramble({ text }: { text: string }) {
