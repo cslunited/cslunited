@@ -283,3 +283,4 @@ section[id] { scroll-margin-top: 4.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .neon-tube, .neon-ring, .spark, .map-pin::after { animation: none !important; }
 }
+

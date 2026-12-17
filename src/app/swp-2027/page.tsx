@@ -7,6 +7,7 @@ import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
+import { YouTubeFacade } from "./video";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
@@ -17,6 +18,19 @@ export const metadata: Metadata = {
 const EVENT_DATE: string | null = null;
 const INSTAGRAM = "https://www.instagram.com/csl.united/";
 const LINKTREE = "https://linktr.ee/CSL_UNITED";
+const YOUTUBE = "https://www.youtube.com/@csl.united";
+
+// Vídeos de la SWP 2025 en el canal de CSL United.
+// El aftermovie no se puede incrustar (YouTube lo bloquea fuera de su web por derechos de la música): se abre en YouTube.
+const AFTERMOVIE = { id: "Q98QmpiydDY", title: "Aftermovie Shuffle Warriors Perú 2025" };
+const BATTLES = [
+  { id: "4EEGwbHnV4g", title: "Final 1vs1 · Rodro vs Gabozz" },
+  { id: "ZDCgo_dMIgw", title: "Final 2vs2 · Fam vs Mojarros" },
+  { id: "rSd0g02x_JE", title: "Semifinal 1vs1 · Rodro vs Javito" },
+  { id: "ivIotM5i5mI", title: "Semifinal 1vs1 · Dasaraven vs Gabozz" },
+  { id: "hSiBjOMPD98", title: "Semifinal 2vs2 · Mojarros vs Rodano" },
+  { id: "jT6LPOkowzE", title: "Tercer puesto 1vs1 · Dasaraven vs Javito" },
+];
 // Mientras no haya pasarela, las entradas se piden por Instagram.
 const TICKETS_URL = INSTAGRAM;
 
@@ -194,6 +208,7 @@ export default function Swp2027() {
             {[
               ["#evento", "El evento"],
               ["#categorias", "Categorías"],
+              ["#videos", "Videos"],
               ["#jueces", "Jueces"],
               ["#faq", "FAQ"],
             ].map(([href, label]) => (
@@ -238,7 +253,7 @@ export default function Swp2027() {
         </div>
         <div className="rise flex flex-wrap justify-center gap-3" style={{ "--d": "1000ms" } as React.CSSProperties}>
           <CtaButton href={TICKETS_URL} solid>Reservar entrada</CtaButton>
-          <CtaButton href="#categorias">Ver categorías</CtaButton>
+          <CtaButton href={`https://www.youtube.com/watch?v=${AFTERMOVIE.id}`}>Ver aftermovie 2025</CtaButton>
         </div>
       </section>
 
@@ -315,6 +330,29 @@ export default function Swp2027() {
             />
           ))}
         </div>
+      </section>
+
+      {/* Videos de la edición pasada */}
+      <section id="videos" className="mx-auto max-w-6xl px-5 py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <Title>Revive la SWP 2025</Title>
+          <a
+            href={YOUTUBE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#eecf8f] hover:underline"
+          >
+            Todas las batallas en YouTube <ArrowUpRight aria-hidden className="size-4" />
+          </a>
+        </div>
+        <YouTubeFacade id={AFTERMOVIE.id} title={AFTERMOVIE.title} large external className="mt-10" />
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {BATTLES.map((b) => (
+            <li key={b.id}>
+              <YouTubeFacade id={b.id} title={b.title} />
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Jueces: pósters como los de la SWP 2025 */}
@@ -435,6 +473,7 @@ export default function Swp2027() {
               ["#inicio", "Inicio"],
               ["#evento", "El evento"],
               ["#categorias", "Categorías"],
+              ["#videos", "Videos"],
               ["#jueces", "Jueces"],
               ["#entradas", "Entradas"],
               ["#faq", "Preguntas frecuentes"],
@@ -449,6 +488,7 @@ export default function Swp2027() {
           <p className={`${display} text-[#eecf8f]`}>Redes</p>
           <ul className="mt-3 space-y-2">
             <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="text-white/75 hover:text-[#eecf8f] hover:underline">Instagram · @csl.united</a></li>
+            <li><a href={YOUTUBE} target="_blank" rel="noopener noreferrer" className="text-white/75 hover:text-[#eecf8f] hover:underline">YouTube</a></li>
             <li><a href={LINKTREE} target="_blank" rel="noopener noreferrer" className="text-white/75 hover:text-[#eecf8f] hover:underline">Linktree</a></li>
           </ul>
         </div>
