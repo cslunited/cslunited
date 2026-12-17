@@ -382,7 +382,7 @@ a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shado
 .gate-center { position: absolute; left: 43.2%; top: 24.4%; width: 12.4%; height: 37.6%; z-index: 60; }
 .is-sealed.gate-center { animation: sealed 3s ease-in-out infinite; }
 @keyframes sealed { 50% { box-shadow: 0 0 60px 20px rgb(255 255 255 / 0.35); } }
-.gate-center-label { position: absolute; inset-inline: 0; top: 64%; z-index: 61; text-align: center; }
+.gate-center-label { position: absolute; inset-inline: 0; top: 64%; z-index: 95; text-align: center; }
 
 /* Destello al terminar el teaser (y al entrar a la landing). */
 .portal-flash, .landing-flash { position: fixed; inset: 0; z-index: 200; pointer-events: none; background: #fff; animation: flash-out 1.4s ease-out forwards; }

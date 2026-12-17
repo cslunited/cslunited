@@ -28,7 +28,8 @@ const RETURNING: Warrior[] = [
   { name: null, ig: null, photo: null, date: "2026-12-26", x: 87, xm: 55, g: 82, gm: 89, h: 15 },
 ];
 
-const isPast = (iso: string) => Date.now() >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
+const nowMs = () => Date.now();
+const isPast = (iso: string, now: number) => now >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
 
 function Gate({ w, open }: { w: Warrior; open: boolean }) {
   const style = { "--x": w.x, "--xm": w.xm, "--g": w.g, "--gm": w.gm, "--h": w.h, zIndex: Math.round(w.g) } as React.CSSProperties;
@@ -53,9 +54,11 @@ function Gate({ w, open }: { w: Warrior; open: boolean }) {
   );
 }
 
-export function Teaser() {
-  const reunited = isPast(REUNION);
-  const opened = RETURNING.filter((w) => isPast(w.date)).length;
+/** `now`/`teaserId` solo los fuerza la vista previa (/swp-2027/preview/suspense?fecha=…). */
+export function Teaser({ now, teaserId = TEASER_YOUTUBE_ID }: { now?: number; teaserId?: string | null }) {
+  const t = now ?? nowMs();
+  const reunited = isPast(REUNION, t);
+  const opened = RETURNING.filter((w) => isPast(w.date, t)).length;
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#1a1626] text-white">
@@ -64,9 +67,9 @@ export function Teaser() {
         {/* eslint-disable-next-line @next/next/no-img-element -- fondo fijo de la escena; los portales se posicionan sobre él en % */}
         <img src={SCENE} alt="" className="absolute inset-0 size-full" fetchPriority="high" />
         {RETURNING.map((w) => (
-          <Gate key={w.date} w={w} open={isPast(w.date)} />
+          <Gate key={w.date} w={w} open={isPast(w.date, t)} />
         ))}
-        <CenterPortal reunited={reunited} teaserId={reunited ? TEASER_YOUTUBE_ID : null} launchLabel={LAUNCH_LABEL} />
+        <CenterPortal reunited={reunited} teaserId={reunited ? teaserId : null} launchLabel={LAUNCH_LABEL} />
       </div>
 
       <p className="absolute inset-x-0 top-[9svh] z-[90] px-5 text-center text-[clamp(1.2rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/95 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
