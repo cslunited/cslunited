@@ -128,3 +128,88 @@
     @apply font-sans;
   }
 }
+/* ---------- SWP 2027 (paleta de los pósters SWP 2025) ---------- */
+:root {
+  --swp-ink: #140306;
+  --swp-red: #fd0331;
+  --swp-crimson: #c8102e;
+  --swp-orange: #fd8a31;
+  --swp-pink: #ff4159;
+  --swp-cream: #eecf8f;
+  --swp-maroon: #3b0a12;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  interpolate-size: allow-keywords;
+  scroll-behavior: smooth;
+  scrollbar-color: var(--swp-red) var(--swp-ink);
+}
+::selection { background: var(--swp-cream); color: var(--swp-maroon); }
+:focus-visible { outline: 2px solid var(--swp-cream); outline-offset: 4px; }
+body { caret-color: var(--swp-orange); }
+a { text-underline-offset: 0.2em; }
+section[id] { scroll-margin-top: 4.5rem; }
+
+/* Grano de los pósters, sobre la portada. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Momento principal: el título se enciende con un barrido de luz, como los destellos de los pósters. */
+.ignite {
+  text-shadow: 0 6px 40px rgb(253 3 49 / 0.55), 0 2px 12px rgb(253 138 49 / 0.45);
+  animation: ignite 900ms var(--ease-out-expo) 150ms both;
+}
+@keyframes ignite {
+  from { clip-path: inset(-30% 100% -30% -15%); filter: blur(10px) brightness(2.2); }
+  60% { filter: blur(0) brightness(1.4); }
+  to { clip-path: inset(-30% -15% -30% -15%); filter: none; }
+}
+.streak {
+  animation: streak 1100ms var(--ease-out-expo) 150ms both;
+}
+@keyframes streak {
+  from { transform: translateX(-60%) skewX(-20deg); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateX(160%) skewX(-20deg); opacity: 0; }
+}
+.rise {
+  animation: rise 700ms var(--ease-out-expo) both;
+  animation-delay: var(--d, 600ms);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* Cinta: avanza con el scroll y se detiene sola fuera de pantalla. */
+@supports (animation-timeline: view()) {
+  .ticker-track {
+    animation: ticker linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-30%); }
+}
+
+/* FAQ: la respuesta se despliega en vez de saltar. */
+.faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 300ms var(--ease-out-expo), content-visibility 300ms allow-discrete;
+}
+.faq[open]::details-content { block-size: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  .ignite { animation: fade 400ms ease-out both; }
+  .streak, .ticker-track { animation: none; }
+  .rise { animation-name: fade; }
+  .faq::details-content { transition: none; }
+}
+@keyframes fade { from { opacity: 0; } }

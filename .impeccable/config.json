@@ -2,16 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "gradient-text",
-        "value": "*",
-        "files": [
-          "src/app/swp-2027/page.tsx"
-        ],
-        "createdAt": "2026-12-17T17:04:27.364Z",
-        "reason": "agent: hero title intentionally mirrors the reference page's gradient TSL 2026 title and CSL's glowing poster type"
-      }
-    ]
+    "ignoreValues": []
   }
 }
