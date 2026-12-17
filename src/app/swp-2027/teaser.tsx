@@ -1,97 +1,87 @@
 import { CenterPortal } from "./teaser-portal";
-import { Walker } from "./walker";
 
 /*
- * Página de suspense hasta el lanzamiento de la web. Storytelling de CSL United:
- * diez guerreros cruzan un portal, uno al día, hasta el reencuentro (27 de diciembre), cuando el portal
- * central se abre con el teaser. Escena inspirada en la primera historia (Rodro): cañón al atardecer,
- * portal de luz blanca y reflejo en el agua. Los portales se abren solos según la fecha.
+ * Página de suspense hasta el lanzamiento de la web. Fondo: la escena de la primera historia (Rodro),
+ * ampliada a pantalla completa con el portal central vacío para la persona principal.
+ * Diez portales se abren solos, uno al día, hasta el reencuentro (27 dic): ahí el portal central abre el teaser.
  */
 
 const REUNION = "2026-12-27T00:00:00-05:00";
 const TEASER_YOUTUBE_ID: string | null = null; // ID del teaser en YouTube cuando se publique
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
+const SCENE = "/sites/cslunited/teaser/escena.jpg"; // 1398x1075
+const SCENE_RATIO = 1398 / 1075;
 
-// Los que vuelven, en orden de aparición. `photo` (de las historias, en el Drive) se muestra dentro de su portal.
-// La posición es la del portal en el paisaje: x en %, suelo en % de alto, alto en svh (más alto = más cerca).
-const RETURNING: { name: string | null; date: string; photo: string | null; x: number; ground: number; h: number }[] = [
-  { name: "Rodro", date: "2026-12-17", photo: null, x: 34, ground: 74, h: 17 },
-  { name: "Chaki", date: "2026-12-18", photo: null, x: 66, ground: 74, h: 17 },
-  { name: null, date: "2026-12-19", photo: null, x: 20, ground: 70, h: 12 },
-  { name: null, date: "2026-12-20", photo: null, x: 80, ground: 70, h: 12 },
-  { name: null, date: "2026-12-21", photo: null, x: 9, ground: 77, h: 15 },
-  { name: null, date: "2026-12-22", photo: null, x: 91, ground: 77, h: 15 },
-  { name: null, date: "2026-12-23", photo: null, x: 27, ground: 64, h: 8 },
-  { name: null, date: "2026-12-24", photo: null, x: 73, ground: 64, h: 8 },
-  { name: null, date: "2026-12-25", photo: null, x: 42, ground: 62.5, h: 6 },
-  { name: null, date: "2026-12-26", photo: null, x: 58, ground: 62.5, h: 6 },
+// Los que vuelven, en orden de aparición. `photo`: recorte de su historia (el portal con la persona); `ig`: usuario sin @.
+// Posición sobre la escena, en %: x/xm (escritorio/móvil), suelo g/gm, alto h (en móvil se usa al 60 %).
+type Warrior = { name: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
+const RETURNING: Warrior[] = [
+  { name: "Rodro", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 30, xm: 38, g: 75, gm: 76, h: 18 },
+  { name: "Chaki", ig: null, photo: null, date: "2026-12-18", x: 70, xm: 62, g: 75, gm: 76, h: 18 },
+  { name: null, ig: null, photo: null, date: "2026-12-19", x: 20, xm: 37.5, g: 68, gm: 68, h: 12 },
+  { name: null, ig: null, photo: null, date: "2026-12-20", x: 80, xm: 62.5, g: 68, gm: 68, h: 12 },
+  { name: null, ig: null, photo: null, date: "2026-12-21", x: 36, xm: 39.5, g: 56, gm: 57, h: 6 },
+  { name: null, ig: null, photo: null, date: "2026-12-22", x: 64, xm: 60.5, g: 56, gm: 57, h: 6 },
+  { name: null, ig: null, photo: null, date: "2026-12-23", x: 26, xm: 37, g: 60, gm: 61, h: 8 },
+  { name: null, ig: null, photo: null, date: "2026-12-24", x: 74, xm: 63, g: 60, gm: 61, h: 8 },
+  { name: null, ig: null, photo: null, date: "2026-12-25", x: 13, xm: 43, g: 74, gm: 85, h: 15 },
+  { name: null, ig: null, photo: null, date: "2026-12-26", x: 87, xm: 57, g: 74, gm: 85, h: 15 },
 ];
 
-const display = "font-[family-name:var(--font-display)] font-black uppercase tracking-tight";
 const isPast = (iso: string) => Date.now() >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
 
-/** Cañón en capas (SVG): cordillera lejana, media y acantilados cercanos a los lados. */
-function Mountains() {
-  return (
-    <svg aria-hidden viewBox="0 0 1600 400" preserveAspectRatio="none" className="absolute inset-x-0 top-[28%] h-[34%] w-full">
-      <path fill="#86607a" d="M0 230 L70 170 L150 200 L230 110 L300 160 L380 130 L470 190 L560 150 L640 205 L720 175 L800 215 L880 180 L960 210 L1050 140 L1120 185 L1210 120 L1290 170 L1380 105 L1460 160 L1540 135 L1600 160 L1600 400 L0 400Z" />
-      <path fill="#a65f63" d="M0 290 L110 220 L180 250 L250 190 L340 255 L440 235 L540 280 L660 265 L800 300 L940 280 L1060 290 L1150 245 L1240 262 L1320 205 L1400 245 L1490 215 L1600 265 L1600 400 L0 400Z" />
-      <path fill="#6a2c33" d="M0 40 L60 55 L120 50 L170 120 L210 140 L260 240 L330 300 L420 345 L600 360 L800 365 L1000 360 L1180 345 L1270 300 L1340 240 L1390 140 L1430 120 L1480 50 L1540 55 L1600 40 L1600 400 L0 400Z" />
-    </svg>
+function Gate({ w, open }: { w: Warrior; open: boolean }) {
+  const style = { "--x": w.x, "--xm": w.xm, "--g": w.g, "--gm": w.gm, "--h": w.h, zIndex: Math.round(w.g) } as React.CSSProperties;
+  const inner = (
+    <>
+      <span className="gate-light">
+        {/* eslint-disable-next-line @next/next/no-img-element -- recorte de la historia dentro del portal */}
+        {open && w.photo && <img src={w.photo} alt="" className="size-full object-cover" />}
+      </span>
+      {open && w.name && <span className="gate-name">{w.name}</span>}
+    </>
   );
-}
-
-function Portal({ open, name, photo, x, ground, h }: { open: boolean; name: string | null; photo: string | null; x: number; ground: number; h: number }) {
-  return (
-    <div
-      className={`gate-door ${open ? "is-open" : ""}`}
-      style={{ "--x": x, "--ground": `${ground}%`, "--h": h, zIndex: Math.round(h) } as React.CSSProperties}
-    >
-      <div className="gate-light">
-        {open &&
-          (photo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- foto de la historia dentro del portal
-            <img src={photo} alt={name ?? ""} className="size-full object-cover" />
-          ) : (
-            <Walker />
-          ))}
-      </div>
-      {open && name && <span className="gate-name">{name}</span>}
-    </div>
+  const cls = `gate-door ${open ? "is-open" : ""}`;
+  return open && w.ig ? (
+    <a href={`https://www.instagram.com/${w.ig}/`} target="_blank" rel="noopener noreferrer" aria-label={`${w.name ?? w.ig} en Instagram`} className={cls} style={style}>
+      {inner}
+    </a>
+  ) : (
+    <span aria-hidden={!open} className={cls} style={style}>
+      {inner}
+    </span>
   );
 }
 
 export function Teaser() {
   const reunited = isPast(REUNION);
-  const opened = RETURNING.filter((p) => isPast(p.date)).length;
+  const opened = RETURNING.filter((w) => isPast(w.date)).length;
 
   return (
-    <main className="dusk relative h-svh overflow-hidden text-white">
+    <main className="relative h-svh overflow-hidden bg-[#1a1626] text-white">
       <h1 className="sr-only">Shuffle Warriors Perú 2027. Próximamente.</h1>
-      <div aria-hidden className="dusk-stars absolute inset-0" />
-      <Mountains />
-      <div aria-hidden className="dusk-ground absolute inset-x-0 top-[60%] bottom-0" />
-      <div aria-hidden className="dusk-water absolute inset-x-0 bottom-0 h-[20%]" />
+      <div className="scene" style={{ "--ratio": SCENE_RATIO } as React.CSSProperties}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- fondo fijo de la escena; los portales se posicionan sobre él en % */}
+        <img src={SCENE} alt="" className="absolute inset-0 size-full" fetchPriority="high" />
+        {RETURNING.map((w) => (
+          <Gate key={w.date} w={w} open={isPast(w.date)} />
+        ))}
+        <CenterPortal reunited={reunited} teaserId={reunited ? TEASER_YOUTUBE_ID : null} launchLabel={LAUNCH_LABEL} />
+      </div>
 
-      <p className="absolute inset-x-0 top-[9svh] z-30 px-5 text-center text-[clamp(1.1rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/90 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
+      <p className="absolute inset-x-0 top-[9svh] z-[90] px-5 text-center text-[clamp(1.2rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/95 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
         The moment has arrived
       </p>
 
-      {RETURNING.map((p) => (
-        <Portal key={p.date} open={isPast(p.date)} {...p} />
-      ))}
-
-      <CenterPortal reunited={reunited} teaserId={reunited ? TEASER_YOUTUBE_ID : null} launchLabel={LAUNCH_LABEL} />
-
-      <div className="absolute inset-x-0 bottom-[3svh] z-30 flex flex-col items-center gap-2 px-5 text-center">
-        <p className={`${display} text-sm tracking-[0.3em] text-[#eecf8f] [text-shadow:0_1px_12px_rgb(0_0_0/0.6)]`}>
+      <div className="absolute inset-x-0 bottom-[3svh] z-[90] flex flex-col items-center gap-2 px-5 text-center">
+        <p className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.3em] text-[#eecf8f] [text-shadow:0_1px_12px_rgb(0_0_0/0.7)]">
           {opened}/10 portales abiertos
         </p>
         <a
           href="https://www.instagram.com/csl.united/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs uppercase tracking-[0.3em] text-white/70 hover:text-white"
+          className="text-xs uppercase tracking-[0.3em] text-white/75 [text-shadow:0_1px_8px_rgb(0_0_0/0.7)] hover:text-white"
         >
           Sigue la historia · @csl.united
         </a>

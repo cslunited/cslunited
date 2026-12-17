@@ -321,76 +321,74 @@ html:has(.video-dialog[open]) { overflow: hidden; }
 .bg-videos iframe[data-ready] { opacity: 1; }
 
 
-/* ===== Página de suspense: cañón al atardecer con portales de luz (inspirado en la historia de Rodro) ===== */
-.dusk {
-  background:
-    radial-gradient(60% 18% at 50% 60%, rgb(255 205 185 / 0.75), transparent 70%),
-    linear-gradient(180deg, #111830 0%, #2a2a50 22%, #66476f 38%, #c48195 50%, #efb29c 58%, #e5a08a 62%);
-}
-.dusk-stars {
-  background-image:
-    radial-gradient(1.5px 1.5px at 8% 10%, #fff, transparent), radial-gradient(1px 1px at 22% 24%, #fffb, transparent),
-    radial-gradient(1px 1px at 37% 8%, #fff9, transparent), radial-gradient(1.5px 1.5px at 61% 15%, #fff, transparent),
-    radial-gradient(1px 1px at 74% 6%, #fffb, transparent), radial-gradient(1px 1px at 88% 21%, #fff9, transparent),
-    radial-gradient(1px 1px at 95% 9%, #fff, transparent), radial-gradient(1px 1px at 50% 28%, #fff8, transparent);
-  -webkit-mask: linear-gradient(#000, transparent 45%);
-  mask: linear-gradient(#000, transparent 45%);
-}
-.dusk-ground { background: linear-gradient(180deg, #5b2b32 0%, #3e1c22 45%, #22100f 100%); }
-.dusk-water { background: linear-gradient(180deg, rgb(70 90 125 / 0.45), rgb(14 18 32 / 0.92)); }
-
-/* Portal: rectángulo de luz blanca que se abre de abajo arriba; su reflejo cae en el agua. */
-.gate-door {
-  --hh: min(calc(var(--h) * 1svh), calc(var(--h) * 1.7vw));
+/* ===== Página de suspense: la escena de la historia de Rodro a pantalla completa, con portales encima ===== */
+/* La escena cubre la pantalla como object-fit: cover, pero es un contenedor: los portales se anclan al paisaje en %. */
+.scene {
   position: absolute;
-  left: calc(50% + (var(--x) - 50) * min(1vw, 1.6svh));
-  top: var(--ground);
-  height: var(--hh);
-  width: calc(var(--hh) * 0.55);
+  left: 50%;
+  top: 50%;
+  width: max(100vw, calc(100svh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  translate: -50% -50%;
+}
+.gate-door {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--g) * 1%);
+  height: calc(var(--h) * 0.85%);
+  aspect-ratio: 0.58;
   translate: -50% -100%;
 }
+@media (max-width: 767px) {
+  .gate-door { left: calc(var(--xm) * 1%); top: calc(var(--gm) * 1%); height: calc(var(--h) * 0.6%); }
+}
+/* Cerrado: una rendija de luz. Abierto: la rendija se abre en un rectángulo blanco como el de la escena. */
 .gate-light {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border: 1px solid rgb(255 215 225 / 0.22);
-  background: rgb(255 255 255 / 0.03);
-  -webkit-box-reflect: below 2px linear-gradient(transparent 35%, rgb(0 0 0 / 0.35));
+  background: linear-gradient(#fff, #ffe6ee);
+  scale: 0.04 1;
+  opacity: 0.55;
+  box-shadow: 0 0 8px #fff, 0 0 18px rgb(255 170 200 / 0.8);
+  -webkit-box-reflect: below 1px linear-gradient(transparent 40%, rgb(0 0 0 / 0.3));
+  animation: slit 3.2s ease-in-out infinite;
 }
+@keyframes slit { 50% { opacity: 0.9; } }
 .is-open .gate-light {
-  border-color: #fff;
-  background: linear-gradient(#fff, #ffe4ec);
-  box-shadow: 0 0 calc(var(--hh) * 0.2) #fff, 0 0 calc(var(--hh) * 0.55) rgb(255 170 200 / 0.75), 0 0 calc(var(--hh) * 1.1) rgb(253 3 49 / 0.35);
-  transform-origin: 50% 100%;
-  animation: gate-open 1.4s cubic-bezier(0.16, 1, 0.3, 1) 300ms both, gate-flicker 5s steps(1) 2s infinite;
+  scale: 1;
+  opacity: 1;
+  box-shadow: 0 0 6px 2px #fff, 0 0 30px 6px rgb(255 190 210 / 0.75), 0 0 80px 10px rgb(255 120 160 / 0.35);
+  animation: gate-open 1.6s cubic-bezier(0.16, 1, 0.3, 1) 400ms both, gate-flicker 6s steps(1) 2.5s infinite;
 }
-@keyframes gate-open { from { scale: 1 0; opacity: 0; } }
-@keyframes gate-flicker { 0%, 100% { opacity: 1; } 2% { opacity: 0.8; } 3% { opacity: 1; } 51% { opacity: 0.9; } 52% { opacity: 1; } }
-.is-sealed .gate-light {
-  border-color: rgb(255 215 225 / 0.55);
-  animation: gate-sealed 2.8s ease-in-out infinite;
-}
-@keyframes gate-sealed { 50% { border-color: #fff; box-shadow: 0 0 30px rgb(255 170 200 / 0.45), inset 0 0 30px rgb(255 170 200 / 0.25); } }
+@keyframes gate-open { from { scale: 0.04 1; opacity: 0.55; } }
+@keyframes gate-flicker { 0%, 100% { opacity: 1; } 2% { opacity: 0.82; } 3% { opacity: 1; } 51% { opacity: 0.9; } 52% { opacity: 1; } }
+a.gate-door { cursor: pointer; }
+a.gate-door .gate-light { transition: box-shadow 0.3s; }
+a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shadow: 0 0 8px 3px #fff, 0 0 40px 10px rgb(255 190 210 / 0.9), 0 0 110px 16px rgb(253 3 49 / 0.45); }
 .gate-name {
   position: absolute;
   top: 100%;
   left: 50%;
-  translate: -50% 8px;
+  translate: -50% 6px;
   white-space: nowrap;
-  font-size: clamp(9px, calc(var(--hh) * 0.09), 13px);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
 }
-/* Silueta que sale del portal, a contraluz. */
-.walker { position: absolute; bottom: 2%; left: 50%; translate: -50% 0; height: 70%; fill: #1d0c10; filter: blur(0.3px); }
+/* Portal central de la escena (medido sobre escena.jpg). */
+.gate-center { position: absolute; left: 41.9%; top: 24.4%; width: 16.8%; height: 37.6%; z-index: 60; }
+.is-sealed.gate-center { animation: sealed 3s ease-in-out infinite; }
+@keyframes sealed { 50% { box-shadow: 0 0 60px 20px rgb(255 255 255 / 0.35); } }
+.gate-center-label { position: absolute; inset-inline: 0; top: 64%; z-index: 61; text-align: center; }
 
 /* Destello al terminar el teaser (y al entrar a la landing). */
 .portal-flash, .landing-flash { position: fixed; inset: 0; z-index: 200; pointer-events: none; background: #fff; animation: flash-out 1.4s ease-out forwards; }
 @keyframes flash-out { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-open .gate-light, .is-sealed .gate-light { animation: none; }
+  .gate-light, .is-open .gate-light, .is-sealed.gate-center { animation: none; }
   .portal-flash, .landing-flash { animation-duration: 1ms; }
 }
