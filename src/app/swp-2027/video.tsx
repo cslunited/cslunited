@@ -68,16 +68,24 @@ export function BackgroundVideos({
     let starting = false; // el de reserva ya arrancó
     let next = 2 % clips.length; // próximo corte que se dejará preparado
 
+    let z = 1;
+    const timers: number[] = [];
     const show = (n: number) => {
-      players[n].setAttribute("data-ready", "");
-      if (sound) send(players[n], "unMute");
+      const f = players[n];
+      f.style.zIndex = String(++z); // el que entra va encima del que sale
+      f.setAttribute("data-ready", "");
+      if (sound) send(f, "unMute");
       if (n !== active) {
-        // Relevo: el anterior se calla, se oculta y prepara el corte siguiente.
+        // Relevo: el anterior se calla ya, pero solo se oculta cuando el nuevo lo tapa del todo,
+        // y prepara el corte siguiente cuando ya no se ve (si no, se vería la carátula de YouTube).
         const old = players[active];
+        const c = clips[next];
         send(old, "mute");
-        old.removeAttribute("data-ready");
-        clipOf[active] = clips[next];
-        send(old, "cueVideoById", [{ videoId: clipOf[active].id, startSeconds: clipOf[active].start, endSeconds: clipOf[active].end }]);
+        timers.push(
+          window.setTimeout(() => old.removeAttribute("data-ready"), 500),
+          window.setTimeout(() => send(old, "cueVideoById", [{ videoId: c.id, startSeconds: c.start, endSeconds: c.end }]), 1000),
+        );
+        clipOf[active] = c;
         next = (next + 1) % clips.length;
         active = n;
         starting = false;
@@ -120,6 +128,7 @@ export function BackgroundVideos({
     return () => {
       io.disconnect();
       window.removeEventListener("message", onMessage);
+      timers.forEach(clearTimeout);
       players.forEach((f) => f.remove());
     };
   }, [clips, lazy, sound]);

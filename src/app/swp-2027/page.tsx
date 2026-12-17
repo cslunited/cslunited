@@ -220,6 +220,15 @@ export default function Swp2027() {
   return (
     <main className="overflow-x-clip">
       <CursorLens />
+
+      {/* Intro: la fecha gigante sobre negro deja ver la portada (vídeo de batallas) a través de las cifras;
+          luego se amplía y se abre a la portada. Solo CSS: también funciona sin JS y no deja hacer scroll mientras dura. */}
+      <div aria-hidden className="date-intro fixed inset-0 z-[100] grid place-items-center bg-black mix-blend-multiply">
+        <p className={`${display} date-intro-text text-[clamp(4rem,17vw,15rem)] leading-none text-white`}>28.07.27</p>
+      </div>
+      <p aria-hidden className="date-intro-caption fixed inset-x-0 bottom-[14svh] z-[101] text-center text-xs font-bold uppercase tracking-[0.35em] text-[#eecf8f] sm:text-sm">
+        Shuffle Warriors Perú · Lima
+      </p>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
           <a href="#inicio" className={`${display} flex items-center gap-2 text-xl`}>
@@ -293,19 +302,6 @@ export default function Swp2027() {
             <Play aria-hidden className="size-4 fill-current transition-transform duration-200 group-hover:scale-110" />
             Revive la SWP 2025
           </VideoButton>
-        </div>
-      </section>
-
-      {/* "2027" gigante relleno de fuego animado (colores de los pósters): la capa negra multiplica y deja ver el fuego solo en lo blanco; al hacer scroll se oscurece y las cifras se encogen. */}
-      <section aria-label="SWP 2027, Lima" className="reveal relative h-[220svh] bg-black">
-        <div className="sticky top-0 isolate grid h-svh place-items-center overflow-hidden">
-          <div aria-hidden className="fire grain absolute inset-0 -z-10" />
-          <div aria-hidden className="reveal-mask absolute inset-0 grid place-items-center bg-black mix-blend-multiply">
-            <p className={`${display} reveal-text text-[clamp(7rem,32vw,28rem)] leading-[0.85] text-white`}>2027</p>
-          </div>
-          <p className="reveal-caption absolute bottom-[12svh] text-center text-sm font-bold uppercase tracking-[0.3em] text-[#eecf8f] sm:text-base">
-            Lima · Perú · Desde el 28 de julio
-          </p>
         </div>
       </section>
 
