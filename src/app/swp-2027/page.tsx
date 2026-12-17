@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Globe2, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
 import { CursorLens } from "./cursor-lens";
+import { DistortImage } from "./distort-image";
+import { ImageTrail } from "./image-trail";
+import { Scramble } from "./scramble";
+import { Ticker } from "./ticker";
+import { VenueMap } from "./venue-map";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
@@ -19,7 +24,7 @@ const display = "font-[family-name:var(--font-display)] font-black uppercase tra
 const lit = "[text-shadow:0_4px_28px_rgb(253_3_49/0.45)]";
 
 // Sede: cámbiala cuando se confirme; el mapa del pie usa `query`.
-const VENUE = { name: "Lima, Perú · Sede por anunciar", query: "Lima, Perú" };
+const VENUE = { name: "Lima, Perú · Sede por anunciar", lng: -77.0428, lat: -12.0464 };
 
 // Fotos de la SWP 2025 (Instagram @csl.united), recortadas a 400x556.
 const DANCER_PHOTOS = [
@@ -80,7 +85,11 @@ const faqs = [
 ];
 
 function Title({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <h2 className={`${display} ${lit} text-4xl text-balance sm:text-6xl ${className}`}>{children}</h2>;
+  return (
+    <h2 className={`${display} ${lit} text-4xl text-balance sm:text-6xl ${className}`}>
+      {typeof children === "string" ? <Scramble text={children} /> : children}
+    </h2>
+  );
 }
 
 function CtaButton({ href, children, solid = false }: { href: string; children: React.ReactNode; solid?: boolean }) {
@@ -129,22 +138,28 @@ function JudgePoster({ category, name, country, photo }: Judge) {
   );
 }
 
-/** Rayo de CSL en neón: se traza al entrar en pantalla. */
+/** Logo de CSL (la "S" de dos barras en rayo) como tubo de neón: se enciende al verse y suelta chispas al pasar el ratón. */
 function GlowLogo({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 160" aria-hidden className={`glow-logo overflow-visible ${className}`}>
-      <circle cx="60" cy="80" r="56" fill="none" stroke="#fd0331" strokeWidth="3" opacity="0.5" />
-      <path
-        d="M78 22 L36 78 H66 L44 138"
-        fill="none"
-        stroke="#ffd9a0"
-        strokeWidth="9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pathLength={1}
-        className="glow-logo-bolt"
-      />
-    </svg>
+    <div className={`neon group relative aspect-[3/4] ${className}`}>
+      <svg viewBox="0 0 120 160" aria-hidden className="size-full overflow-visible">
+        <circle cx="60" cy="80" r="62" fill="none" stroke="#fd0331" strokeWidth="2.5" className="neon-ring" />
+        <g
+          transform="translate(60 80) scale(0.78) translate(-60 -80)"
+          fill="rgb(253 138 49 / 0.14)"
+          stroke="#ffe1b8"
+          strokeWidth="5"
+          strokeLinejoin="round"
+          className="neon-tube"
+        >
+          <path d="M30 52 Q30 44 36 39 L78 8 Q86 3 91 11 Q95 18 88 24 L52 54 L52 80 Q52 88 45 84 L30 76 Z" />
+          <path d="M90 108 Q90 116 84 121 L42 152 Q34 157 29 149 Q25 142 32 136 L68 106 L68 80 Q68 72 75 76 L90 84 Z" />
+        </g>
+      </svg>
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} aria-hidden className="spark" style={{ "--a": `${i * 45 + 20}deg` } as React.CSSProperties} />
+      ))}
+    </div>
   );
 }
 
@@ -160,21 +175,6 @@ function FaqList({ items }: { items: { q: string; a: string }[] }) {
           <p className="pb-5 text-white/75">{f.a}</p>
         </details>
       ))}
-    </div>
-  );
-}
-
-function Ticker() {
-  const items = Array.from({ length: 16 }, (_, i) => i);
-  return (
-    <div className="overflow-hidden bg-[#eecf8f] py-2.5 text-[#3b0a12]" aria-hidden>
-      <div className="ticker-track flex w-max gap-6 text-sm font-extrabold whitespace-nowrap">
-        {items.map((i) => (
-          <span key={i} className="flex items-center gap-6">
-            #CSL UNITED <Zap className="size-4 fill-current" />
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
@@ -217,6 +217,7 @@ export default function Swp2027() {
         {/* Cintas de luz de los pósters */}
         <div aria-hidden className="absolute -left-1/4 top-[18%] -z-10 h-40 w-[150%] -rotate-12 rounded-full bg-[#ffb347]/40 blur-3xl" />
         <div aria-hidden className="absolute -left-1/4 bottom-[14%] -z-10 h-28 w-[150%] rotate-6 rounded-full bg-[#ff4159]/45 blur-3xl" />
+        <ImageTrail images={DANCER_PHOTOS.map((p) => p.src)} />
 
         <h1 className="relative">
           <span className="sr-only">Shuffle Warriors Perú 2027</span>
@@ -260,8 +261,7 @@ export default function Swp2027() {
             ["campeones.jpg", "Campeones de la SWP 2025 con la bandera de Colombia", "col-span-2"],
             ["podio.jpg", "Podio de la SWP 2025", "col-span-2"],
           ].map(([file, alt, span]) => (
-            // eslint-disable-next-line @next/next/no-img-element -- fotos ya recortadas a su tamaño
-            <img key={file} src={`/sites/cslunited/${file}`} alt={alt} loading="lazy" className={`size-full rounded-2xl object-cover ${span}`} />
+            <DistortImage key={file} src={`/sites/cslunited/${file}`} alt={alt} className={span} />
           ))}
         </div>
       </section>
@@ -397,7 +397,7 @@ export default function Swp2027() {
         <Title className="text-center">Preguntas frecuentes</Title>
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
           <FaqList items={faqs.slice(0, 2)} />
-          <GlowLogo className="order-first mx-auto h-48 lg:order-none lg:h-80" />
+          <GlowLogo className="order-first mx-auto h-56 lg:order-none lg:h-80" />
           <FaqList items={faqs.slice(2)} />
         </div>
       </section>
@@ -453,13 +453,9 @@ export default function Swp2027() {
         <div>
           <p className={`${display} text-[#eecf8f]`}>Ubicación</p>
           <p className="mt-3 text-white/75">{VENUE.name}</p>
-          <iframe
-            title={`Mapa: ${VENUE.name}`}
-            src={`https://www.google.com/maps?q=${encodeURIComponent(VENUE.query)}&output=embed`}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="mt-3 h-44 w-full rounded-xl border border-white/15 grayscale invert-[0.9] hue-rotate-180"
-          />
+          <div className="mt-3">
+            <VenueMap lng={VENUE.lng} lat={VENUE.lat} label={VENUE.name} />
+          </div>
         </div>
       </footer>
     </main>

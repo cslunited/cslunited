@@ -185,18 +185,6 @@ section[id] { scroll-margin-top: 4.5rem; }
   from { opacity: 0; transform: translateY(14px); }
 }
 
-/* Cinta: avanza con el scroll y se detiene sola fuera de pantalla. */
-@supports (animation-timeline: view()) {
-  .ticker-track {
-    animation: ticker linear both;
-    animation-timeline: view();
-  }
-}
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-30%); }
-}
-
 /* FAQ: la respuesta se despliega en vez de saltar. */
 .faq::details-content {
   block-size: 0;
@@ -208,7 +196,7 @@ section[id] { scroll-margin-top: 4.5rem; }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   .ignite { animation: fade 400ms ease-out both; }
-  .streak, .ticker-track { animation: none; }
+  .streak { animation: none; }
   .rise { animation-name: fade; }
   .faq::details-content { transition: none; }
 }
@@ -235,15 +223,63 @@ section[id] { scroll-margin-top: 4.5rem; }
 }
 .inverted { filter: invert(1); }
 
-/* Logo luminoso de la FAQ: neón con brillo; el rayo se traza al entrar en pantalla. */
-.glow-logo { filter: drop-shadow(0 0 6px #fd8a31) drop-shadow(0 0 22px #fd0331) drop-shadow(0 6px 40px rgb(253 3 49 / 0.6)); }
-.glow-logo-bolt { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* Logo de neón: se enciende con parpadeo al verse; al pasar el ratón, chispas. */
+.neon-tube, .neon-ring {
+  filter: drop-shadow(0 0 3px #fff3e0) drop-shadow(0 0 10px #fd8a31) drop-shadow(0 0 28px #fd0331);
+}
+.neon-ring { opacity: 0.55; }
 @supports (animation-timeline: view()) {
-  .glow-logo-bolt {
-    animation: draw linear both;
+  .neon-tube, .neon-ring {
+    animation: neon-on linear both;
     animation-timeline: view();
-    animation-range: entry 10% cover 40%;
+    animation-range: entry 20% cover 45%;
   }
 }
-@keyframes draw { from { stroke-dashoffset: 1; } }
-@media (prefers-reduced-motion: reduce) { .glow-logo-bolt { animation: none; } }
+@keyframes neon-on {
+  0%, 18%, 30%, 52% { opacity: 0.08; }
+  12%, 24%, 44%, 100% { opacity: 1; }
+}
+.neon:hover .neon-tube { animation: buzz 900ms steps(1) 1; }
+@keyframes buzz { 0%, 100% { opacity: 1; } 10%, 35% { opacity: 0.35; } 20%, 45% { opacity: 1; } }
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: linear-gradient(#fff3e0, #fd8a31);
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(var(--a)) translateY(-40%);
+}
+.neon:hover .spark { animation: spark 650ms var(--ease-out-expo) 1; }
+@keyframes spark {
+  from { opacity: 1; transform: rotate(var(--a)) translateY(-60px) scaleY(1.4); }
+  to { opacity: 0; transform: rotate(var(--a)) translateY(-130px) scaleY(0.4); }
+}
+
+/* Pin del mapa con pulso. */
+.map-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--swp-red);
+  border: 3px solid var(--swp-cream);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+}
+.map-pin::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--swp-red);
+  animation: pulse 1.8s var(--ease-out-expo) infinite;
+}
+@keyframes pulse { to { transform: scale(3.2); opacity: 0; } }
+.maplibregl-ctrl-attrib { background: rgb(20 3 6 / 0.8) !important; color: #fff9; }
+.maplibregl-ctrl-attrib a { color: var(--swp-cream) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-tube, .neon-ring, .spark, .map-pin::after { animation: none !important; }
+}
