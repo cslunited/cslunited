@@ -9,23 +9,23 @@ import { CenterPortal } from "./teaser-portal";
 const REUNION = "2026-12-27T00:00:00-05:00";
 const TEASER_YOUTUBE_ID: string | null = null; // ID del teaser en YouTube cuando se publique
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
-const SCENE = "/sites/cslunited/teaser/escena.jpg"; // 1398x1075
-const SCENE_RATIO = 1398 / 1075;
+const SCENE = "/sites/cslunited/teaser/escena.jpg"; // 1920x1088: historia original al centro, lados expandidos con IA (ComfyUI local)
+const SCENE_RATIO = 1920 / 1088;
 
 // Los que vuelven, en orden de aparición. `photo`: recorte de su historia (el portal con la persona); `ig`: usuario sin @.
 // Posición sobre la escena, en %: x/xm (escritorio/móvil), suelo g/gm, alto h (en móvil se usa al 60 %).
 type Warrior = { name: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
 const RETURNING: Warrior[] = [
-  { name: "Rodro", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 30, xm: 38, g: 75, gm: 76, h: 18 },
-  { name: "Chaki", ig: null, photo: null, date: "2026-12-18", x: 70, xm: 62, g: 75, gm: 76, h: 18 },
-  { name: null, ig: null, photo: null, date: "2026-12-19", x: 20, xm: 37.5, g: 68, gm: 68, h: 12 },
-  { name: null, ig: null, photo: null, date: "2026-12-20", x: 80, xm: 62.5, g: 68, gm: 68, h: 12 },
-  { name: null, ig: null, photo: null, date: "2026-12-21", x: 36, xm: 39.5, g: 56, gm: 57, h: 6 },
-  { name: null, ig: null, photo: null, date: "2026-12-22", x: 64, xm: 60.5, g: 56, gm: 57, h: 6 },
-  { name: null, ig: null, photo: null, date: "2026-12-23", x: 26, xm: 37, g: 60, gm: 61, h: 8 },
-  { name: null, ig: null, photo: null, date: "2026-12-24", x: 74, xm: 63, g: 60, gm: 61, h: 8 },
-  { name: null, ig: null, photo: null, date: "2026-12-25", x: 13, xm: 43, g: 74, gm: 85, h: 15 },
-  { name: null, ig: null, photo: null, date: "2026-12-26", x: 87, xm: 57, g: 74, gm: 85, h: 15 },
+  { name: "Rodro", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 30, xm: 41, g: 78, gm: 79, h: 18 },
+  { name: "Chaki", ig: null, photo: null, date: "2026-12-18", x: 70, xm: 59, g: 78, gm: 79, h: 18 },
+  { name: null, ig: null, photo: null, date: "2026-12-19", x: 20, xm: 39.5, g: 71, gm: 68, h: 12 },
+  { name: null, ig: null, photo: null, date: "2026-12-20", x: 80, xm: 60.5, g: 71, gm: 68, h: 12 },
+  { name: null, ig: null, photo: null, date: "2026-12-21", x: 36, xm: 39.5, g: 66, gm: 57, h: 6 },
+  { name: null, ig: null, photo: null, date: "2026-12-22", x: 64, xm: 60.5, g: 66, gm: 57, h: 6 },
+  { name: null, ig: null, photo: null, date: "2026-12-23", x: 26, xm: 39, g: 68, gm: 61, h: 8 },
+  { name: null, ig: null, photo: null, date: "2026-12-24", x: 74, xm: 61, g: 68, gm: 61, h: 8 },
+  { name: null, ig: null, photo: null, date: "2026-12-25", x: 13, xm: 45, g: 82, gm: 89, h: 15 },
+  { name: null, ig: null, photo: null, date: "2026-12-26", x: 87, xm: 55, g: 82, gm: 89, h: 15 },
 ];
 
 const isPast = (iso: string) => Date.now() >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
