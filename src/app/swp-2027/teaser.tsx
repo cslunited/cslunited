@@ -19,7 +19,7 @@ const SCENE_MOVIL = "/sites/cslunited/teaser/escena-movil.jpg";
 type Warrior = { name: string | null; phrase: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
 const RETURNING: Warrior[] = [
   { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 33, xm: 24, g: 69, gm: 66, h: 16 },
-  { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-18", x: 67, xm: 76, g: 69, gm: 66, h: 16 },
+  { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-17", x: 67, xm: 76, g: 69, gm: 66, h: 16 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-19", x: 21, xm: 14, g: 63, gm: 60, h: 10 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-20", x: 79, xm: 86, g: 63, gm: 60, h: 10 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-21", x: 39, xm: 34, g: 58, gm: 56, h: 5 },
