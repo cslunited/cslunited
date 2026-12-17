@@ -24,59 +24,85 @@ function ytMessage(e: MessageEvent): { event?: string; info?: unknown } | null {
 }
 
 /**
- * Fondo de vídeo: encadena cortes de batallas (solo los tramos con baile), mudo y sin controles, en bucle.
- * `lazy`: el reproductor se crea al acercarse a pantalla. No se carga con "reducir movimiento" ni con ahorro de datos:
- * entonces queda el fondo de la sección.
+ * Encadena cortes de batallas (solo los tramos con baile) en bucle, sin controles.
+ * Dos reproductores se turnan: el siguiente corte arranca oculto unos segundos antes de que acabe el actual
+ * y solo se muestra cuando ya lleva un momento en marcha, así nunca se ve la carga ni la carátula de YouTube.
+ * `sound`: con audio (el montaje de la ventana de vídeo). `lazy`: se crea al acercarse a pantalla.
+ * Sin sonido, no se carga con "reducir movimiento" ni con ahorro de datos: queda el fondo de la sección.
  */
-export function BackgroundVideos({ clips, lazy = false, className = "" }: { clips: Clip[]; lazy?: boolean; className?: string }) {
+export function BackgroundVideos({
+  clips,
+  lazy = false,
+  sound = false,
+  className = "",
+}: {
+  clips: Clip[];
+  lazy?: boolean;
+  sound?: boolean;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const box = ref.current;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!box || !clips.length || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!box || !clips.length) return;
+    if (!sound && (saveData || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
 
-    // Dos reproductores que se turnan: mientras uno muestra su corte, el otro deja cargado el siguiente.
+    const LEAD = 3; // segundos antes del final en que arranca (oculto) el siguiente corte
+    const SHOW_AFTER = 1.5; // segundos de reproducción antes de mostrarlo
     const url = (c: Clip, autoplay: boolean) =>
       `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=${autoplay ? 1 : 0}&mute=1&start=${c.start}&end=${c.end}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    const clipOf = [clips[0], clips[1 % clips.length]];
     const players = [0, 1].map((n) => {
       const f = document.createElement("iframe");
-      f.src = url(clips[n % clips.length], n === 0);
-      f.title = "Batallas de la SWP 2025 (fondo decorativo)";
+      f.src = url(clipOf[n], n === 0);
+      f.title = "Batallas de la SWP 2025";
       f.allow = "autoplay; encrypted-media";
       f.tabIndex = -1;
-      f.onload = () => {
-        f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: n + 1, channel: "widget" }), "*");
-        send(f, "mute");
-      };
+      f.onload = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: n + 1, channel: "widget" }), "*");
       return f;
     });
     let active = 0; // reproductor visible
+    let shown = false; // el activo ya se ve
+    let starting = false; // el de reserva ya arrancó
     let next = 2 % clips.length; // próximo corte que se dejará preparado
-    let switching = false; // YouTube avisa del final más de una vez: solo se cambia una
+
+    const show = (n: number) => {
+      players[n].setAttribute("data-ready", "");
+      if (sound) send(players[n], "unMute");
+      if (n !== active) {
+        // Relevo: el anterior se calla, se oculta y prepara el corte siguiente.
+        const old = players[active];
+        send(old, "mute");
+        old.removeAttribute("data-ready");
+        clipOf[active] = clips[next];
+        send(old, "cueVideoById", [{ videoId: clipOf[active].id, startSeconds: clipOf[active].start, endSeconds: clipOf[active].end }]);
+        next = (next + 1) % clips.length;
+        active = n;
+        starting = false;
+      }
+      shown = true;
+    };
 
     const onMessage = (e: MessageEvent) => {
       const n = players.findIndex((f) => f.contentWindow === e.source);
       const m = n < 0 ? null : ytMessage(e);
       if (!m) return;
-      const info = m.info as { playerState?: number } | number | undefined;
-      const state = m.event === "onStateChange" ? info : typeof info === "object" ? info?.playerState : undefined;
-      const [cur, standby] = [players[active], players[1 - active]];
+      const info = (m.info && typeof m.info === "object" ? m.info : {}) as { playerState?: number; currentTime?: number };
+      const state = m.event === "onStateChange" ? m.info : info.playerState;
+      const t = info.currentTime;
+      const c = clipOf[n];
 
-      if (n === active && !switching && (state === 0 || m.event === "onError")) {
-        // Fin del corte: arranca el preparado y, cuando ya se ve, el anterior carga el siguiente.
-        switching = true;
-        send(standby, "playVideo");
-      } else if (n !== active && switching && state === 1) {
-        standby.setAttribute("data-ready", "");
-        cur.removeAttribute("data-ready");
-        const c = clips[next];
-        send(cur, "cueVideoById", [{ videoId: c.id, startSeconds: c.start, endSeconds: c.end }]);
-        next = (next + 1) % clips.length;
-        active = 1 - active;
-        switching = false;
-      } else if (n === active && state === 1) {
-        cur.setAttribute("data-ready", ""); // primer corte: aparece cuando ya se mueve
+      if (n === active) {
+        if (!shown && t !== undefined && t >= c.start + SHOW_AFTER) show(n);
+        const ending = state === 0 || m.event === "onError" || (t !== undefined && t >= c.end - LEAD);
+        if (shown && ending && !starting) {
+          starting = true;
+          send(players[1 - active], "playVideo");
+        }
+      } else if (starting && t !== undefined && t >= c.start + SHOW_AFTER) {
+        show(n);
       }
     };
 
@@ -96,7 +122,7 @@ export function BackgroundVideos({ clips, lazy = false, className = "" }: { clip
       window.removeEventListener("message", onMessage);
       players.forEach((f) => f.remove());
     };
-  }, [clips, lazy]);
+  }, [clips, lazy, sound]);
 
   return <div ref={ref} aria-hidden className={`bg-videos absolute inset-0 overflow-hidden ${className}`} />;
 }
@@ -111,12 +137,18 @@ export function VideoButton({ id, title, className, children }: Video & { classN
 }
 
 /** Miniatura con play. El reproductor de YouTube solo se carga al abrir la ventana. */
-export function YouTubeFacade({ id, title, large = false, className = "" }: Video & { large?: boolean; className?: string }) {
+export function YouTubeFacade({
+  id,
+  title,
+  thumbId = id,
+  large = false,
+  className = "",
+}: Video & { thumbId?: string; large?: boolean; className?: string }) {
   return (
     <VideoButton id={id} title={title} className={`group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-2xl bg-black text-left ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- miniatura remota de YouTube */}
       <img
-        src={thumb(id, large)}
+        src={thumb(thumbId, large)}
         alt=""
         loading="lazy"
         className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
@@ -140,7 +172,9 @@ export function YouTubeFacade({ id, title, large = false, className = "" }: Vide
  * Ventana única para todos los vídeos: fondo negro y el vídeo al centro.
  * Si YouTube no deja incrustarlo (el aftermovie tiene música con derechos), lo dice y enlaza a YouTube.
  */
-export function VideoDialog() {
+export const REEL = "reel"; // id del montaje "Lo mejor de la SWP 2025"
+
+export function VideoDialog({ reel }: { reel: Clip[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [video, setVideo] = useState<Video | null>(null);
@@ -179,7 +213,9 @@ export function VideoDialog() {
     >
       {video && (
         <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-[0_0_120px_-20px_rgb(253_3_49/0.55)]">
-          {blocked ? (
+          {video.id === REEL ? (
+            <BackgroundVideos clips={reel} sound />
+          ) : blocked ? (
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element -- miniatura remota de YouTube */}
               <img src={thumb(video.id, true)} alt="" className="absolute inset-0 size-full object-cover opacity-35" />

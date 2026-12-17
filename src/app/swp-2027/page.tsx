@@ -7,21 +7,23 @@ import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
-import { BackgroundVideos, type Clip, VideoButton, VideoDialog, YouTubeFacade } from "./video";
+import { BackgroundVideos, type Clip, REEL, VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
   description: "Shuffle Warriors Perú 2027: meet up, rave, workshops y torneo de Cutting Shapes, Shuffle, Open Style y Fem en Lima. Organiza CSL United.",
 };
 
-// Cambia esto por la fecha real (ej. "2027-10-09T16:00:00-05:00") y aparecerá la cuenta atrás.
-const EVENT_DATE: string | null = null;
+// Inicio de la SWP 2027 (hora de Lima). Con null se muestra "Fecha por anunciar".
+const EVENT_DATE: string | null = "2027-07-28T00:00:00-05:00";
 const INSTAGRAM = "https://www.instagram.com/csl.united/";
 const LINKTREE = "https://linktr.ee/CSL_UNITED";
 const YOUTUBE = "https://www.youtube.com/@csl.united";
 
 // Vídeos de la SWP 2025 en el canal de CSL United.
-// Ojo: YouTube puede bloquear el aftermovie fuera de su web (música con derechos); la ventana de vídeo lo detecta y enlaza a YouTube.
+// El aftermovie no se puede incrustar: su música (LatinAutor - UMPG) bloquea la reproducción fuera de YouTube.
+// En la web se muestra el montaje "Lo mejor de la SWP 2025" (cortes de batallas) y se enlaza el aftermovie en YouTube.
+// Si CSL quita la reclamación en YouTube Studio, se puede volver a usar AFTERMOVIE en la tarjeta grande.
 const AFTERMOVIE = { id: "Q98QmpiydDY", title: "Aftermovie Shuffle Warriors Perú 2025" };
 // Cortes de baile de las batallas 2025 (segundos), sin intros, pausas ni votaciones. Elegidos con los fotogramas de muestra de YouTube.
 const HERO_CLIPS: Clip[] = [
@@ -42,8 +44,6 @@ const HERO_CLIPS: Clip[] = [
   { id: "hSiBjOMPD98", start: 170, end: 182 },
   { id: "4EEGwbHnV4g", start: 220, end: 232 },
 ];
-// La ventana "2027" usa los mismos cortes empezando por la mitad, para no repetir lo que se ve arriba.
-const REVEAL_CLIPS = [...HERO_CLIPS.slice(8), ...HERO_CLIPS.slice(0, 8)];
 const BATTLES = [
   { id: "4EEGwbHnV4g", title: "Final 1vs1 · Rodro vs Gabozz" },
   { id: "ZDCgo_dMIgw", title: "Final 2vs2 · Fam vs Mojarros" },
@@ -286,25 +286,25 @@ export default function Swp2027() {
         <div className="rise flex flex-wrap justify-center gap-3" style={{ "--d": "1000ms" } as React.CSSProperties}>
           <CtaButton href={TICKETS_URL} solid>Reservar entrada</CtaButton>
           <VideoButton
-            id={AFTERMOVIE.id}
-            title={AFTERMOVIE.title}
+            id={REEL}
+            title="Lo mejor de la SWP 2025"
             className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/40 px-7 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors duration-200 hover:border-[#eecf8f] hover:text-[#eecf8f]"
           >
             <Play aria-hidden className="size-4 fill-current transition-transform duration-200 group-hover:scale-110" />
-            Ver aftermovie 2025
+            Revive la SWP 2025
           </VideoButton>
         </div>
       </section>
 
-      {/* "2027" gigante como ventana a batallas en vídeo: la capa negra multiplica (lo blanco deja ver el vídeo); al hacer scroll se oscurece y las cifras se encogen. */}
+      {/* "2027" gigante relleno de fuego animado (colores de los pósters): la capa negra multiplica y deja ver el fuego solo en lo blanco; al hacer scroll se oscurece y las cifras se encogen. */}
       <section aria-label="SWP 2027, Lima" className="reveal relative h-[220svh] bg-black">
         <div className="sticky top-0 isolate grid h-svh place-items-center overflow-hidden">
-          <BackgroundVideos clips={REVEAL_CLIPS} lazy className="-z-10" />
+          <div aria-hidden className="fire grain absolute inset-0 -z-10" />
           <div aria-hidden className="reveal-mask absolute inset-0 grid place-items-center bg-black mix-blend-multiply">
             <p className={`${display} reveal-text text-[clamp(7rem,32vw,28rem)] leading-[0.85] text-white`}>2027</p>
           </div>
           <p className="reveal-caption absolute bottom-[12svh] text-center text-sm font-bold uppercase tracking-[0.3em] text-[#eecf8f] sm:text-base">
-            Lima · Perú · Fecha por anunciar
+            Lima · Perú · Desde el 28 de julio
           </p>
         </div>
       </section>
@@ -397,7 +397,15 @@ export default function Swp2027() {
             Todas las batallas en YouTube <ArrowUpRight aria-hidden className="size-4" />
           </a>
         </div>
-        <YouTubeFacade id={AFTERMOVIE.id} title={AFTERMOVIE.title} large className="mt-10" />
+        <YouTubeFacade id={REEL} thumbId={AFTERMOVIE.id} title="Lo mejor de la SWP 2025" large className="mt-10" />
+        <a
+          href={`https://www.youtube.com/watch?v=${AFTERMOVIE.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center gap-2 text-sm text-white/70 hover:text-[#eecf8f] hover:underline"
+        >
+          Ver el aftermovie completo en YouTube <ArrowUpRight aria-hidden className="size-4" />
+        </a>
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BATTLES.map((b) => (
             <li key={b.id}>
@@ -554,7 +562,7 @@ export default function Swp2027() {
           </div>
         </div>
       </footer>
-      <VideoDialog />
+      <VideoDialog reel={HERO_CLIPS} />
     </main>
   );
 }

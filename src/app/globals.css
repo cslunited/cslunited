@@ -318,3 +318,20 @@ html:has(.video-dialog[open]) { overflow: hidden; }
   transition: opacity 0.35s ease; /* entre cortes: fundido rápido, como un corte de edición */
 }
 .bg-videos iframe[data-ready] { opacity: 1; }
+
+/* Fuego de los pósters SWP dentro del "2027": manchas de luz naranja y rosa que se mueven despacio sobre el rojo. */
+.fire {
+  background:
+    radial-gradient(35% 45% at 30% 70%, #ffc26b 0%, transparent 70%),
+    radial-gradient(40% 50% at 70% 30%, #ff4159 0%, transparent 70%),
+    radial-gradient(55% 55% at 50% 50%, #fd8a31 0%, transparent 75%),
+    linear-gradient(120deg, #8f0a1f, #fd0331 40%, #fd8a31 65%, #fd0331 85%, #8f0a1f);
+  background-size: 180% 180%, 180% 180%, 160% 160%, 250% 250%;
+  animation: fire 7s ease-in-out infinite alternate;
+}
+@keyframes fire {
+  0% { background-position: 0% 60%, 100% 40%, 50% 0%, 0% 50%; }
+  50% { background-position: 60% 20%, 30% 90%, 0% 60%, 60% 40%; }
+  100% { background-position: 100% 40%, 0% 60%, 50% 100%, 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .fire { animation: none; } }
