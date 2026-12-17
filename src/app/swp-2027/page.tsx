@@ -67,10 +67,10 @@ const stats = [
 ];
 
 const program = [
-  { title: "Meet Up", text: "Arrancamos juntos: inscripciones, cyphers y la comunidad entera bailando para calentar el fin de semana." },
-  { title: "Rave", text: "Noche de sets con nuestros DJs y artistas invitados. Pista llena hasta el cierre." },
-  { title: "Workshops", text: "Los jueces invitados comparten técnica, musicalidad y creatividad. Abierto a todos los niveles." },
-  { title: "Torneo", text: "Batallas con jueces nacionales e internacionales: filtros, semifinales y finales." },
+  { title: "Meet Up", text: "La quedada para compartir con la comunidad: bailar, cyphers y showcases." },
+  { title: "Masterclasses", text: "Clases con los jueces invitados para aprender del estilo y de la cultura. Cupos de 30 alumnos por clase." },
+  { title: "Rave", text: "La noche para vivir la cultura raver de la que nacen el Shuffle y el Cutting Shapes." },
+  { title: "Torneo", text: "Un día entero de batallas, de la mañana a la noche, con jueces nacionales e internacionales." },
 ];
 
 const categories = [
@@ -81,21 +81,21 @@ const categories = [
 ];
 
 const tickets = [
-  { name: "Torneo", note: "Una categoría a elegir", perks: ["Inscripción a CS / Shuffle 1vs1 o 2vs2, Open Style o Fem"] },
-  { name: "Full Pass", note: "Todo el evento", perks: ["Inscripción al torneo", "Workshops", "Rave"], featured: true },
-  { name: "Workshops", note: "Todos los niveles", perks: ["Acceso a los workshops"] },
+  { name: "1 categoría + workshops", note: "Para competir", perks: ["Inscripción a una categoría", "Acceso a los workshops"] },
+  { name: "Battle Pass", note: "Todo el evento", perks: ["Inscripción al torneo", "Workshops", "Rave"], featured: true },
+  { name: "Pack espectador", note: "Para vivirlo sin competir", perks: ["Entrada de espectador al torneo", "Workshops", "Rave"] },
 ];
 
 const history = [
   { year: "2023", text: "Las previas de la SWP reúnen por primera vez a las comunidades del país." },
   { year: "2024", text: "Primera edición con jurado internacional: Colombia, Argentina y Chile." },
-  { year: "2025", text: "Meet up, rave, workshops y torneo, con jueces de Brasil, Colombia y EE. UU." },
+  { year: "2025", text: "Cuatro días, del 31 de julio al 3 de agosto: meet up en Larcomar, masterclasses en el Centro de Lima, rave en Barranco y torneo en Ojo Studio." },
   { year: "2027", text: "Volvemos. Más grande, en Lima." },
 ];
 
 const faqs = [
-  { q: "¿Cuánto cuesta?", a: "Los precios del Full Pass, las inscripciones al torneo y los workshops se anunciarán en nuestro Instagram." },
-  { q: "¿Cuánto dura el evento?", a: "La SWP reúne en varios días el meet up, la rave, los workshops y el torneo. Publicaremos el cronograma completo con las fechas." },
+  { q: "¿Cuánto cuesta?", a: "Los precios de 2027 se anunciarán en Instagram. Como referencia, en 2025 el Battle Pass costó de S/ 140 a S/ 180 según el tramo de preventa, y había entradas sueltas desde S/ 25." },
+  { q: "¿Cuánto dura el evento?", a: "La edición 2025 duró cuatro días: meet up, masterclasses, rave y un día entero de torneo. Publicaremos el cronograma 2027 con las fechas." },
   { q: "Vengo de otra ciudad o país, ¿dónde me quedo?", a: "Escríbenos por DM a @csl.united y te ayudamos a coordinar alojamiento y viaje con otros asistentes." },
   { q: "¿Cómo me inscribo?", a: "Las inscripciones se abrirán por nuestras redes. Síguenos en Instagram para enterarte primero." },
 ];
@@ -403,7 +403,7 @@ export default function Swp2027() {
       {/* Entradas */}
       <section id="entradas" className="mx-auto max-w-6xl px-5 py-24 text-center">
         <Title>Entradas</Title>
-        <p className="mx-auto mt-4 max-w-xl text-white/75">Precios y preventa muy pronto. Escríbenos por Instagram para reservar tu lugar.</p>
+        <p className="mx-auto mt-4 max-w-xl text-white/75">Preventa por tramos: cuanto antes compras, menos pagas. Pago con Yape o Plin desde Perú y Western Union desde el extranjero.</p>
         <div className="mt-14 grid items-center gap-6 md:grid-cols-3">
           {tickets.map((t) => (
             <div
