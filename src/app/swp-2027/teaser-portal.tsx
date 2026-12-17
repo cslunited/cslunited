@@ -1,82 +1,82 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Play, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { X } from "lucide-react";
 
 /**
- * Portal central: la persona principal. Cerrado (parpadea) hasta el reencuentro; luego, si hay teaser,
- * al pulsarlo el teaser se abre a pantalla completa y al terminar estalla un destello y se anuncia la apertura de la web.
+ * Portal central: la persona principal. Late hasta el reencuentro; desde entonces, al cruzarlo la cámara entra en el portal
+ * con un destello blanco y aparece el teaser. Al cerrarlo, otro destello y se anuncia la apertura de la web.
+ * `teaser`: código de un reel de Instagram (instagram.com/reel/<código>) o la ruta de un .mp4 propio (se reproduce solo).
  */
-export function CenterPortal({ reunited, teaserId, launchLabel }: { reunited: boolean; teaserId: string | null; launchLabel: string }) {
+export function CenterPortal({ reunited, teaser, launchLabel }: { reunited: boolean; teaser: string | null; launchLabel: string }) {
+  const portal = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "entering" | "watching">("idle");
   const [flash, setFlash] = useState(false);
   const [seen, setSeen] = useState(false);
+  const canEnter = reunited && teaser;
+  const isVideo = teaser?.endsWith(".mp4");
 
-  useEffect(() => {
-    // Fin del teaser (API de iframe de YouTube, estado 0): destello.
-    const onMessage = (e: MessageEvent) => {
-      if (e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
-      try {
-        const m = JSON.parse(e.data);
-        const state = m.event === "onStateChange" ? m.info : m.info?.playerState;
-        if (state === 0) dialog.current?.close();
-      } catch {}
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-
-  const open = () => {
-    setPlaying(true);
-    dialog.current?.showModal();
+  const enter = () => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPhase("entering");
+    portal.current?.closest(".scene")?.classList.add("is-entering");
+    setTimeout(
+      () => {
+        setPhase("watching");
+        dialog.current?.showModal();
+      },
+      reduced ? 0 : 1300,
+    );
   };
   const onClose = () => {
-    setPlaying(false);
+    portal.current?.closest(".scene")?.classList.remove("is-entering");
+    setPhase("idle");
     setFlash(true);
     setSeen(true);
   };
 
-  const canPlay = reunited && teaserId;
-
   return (
     <>
-      {/* Encima del portal que ya trae la escena: late hasta el reencuentro; luego abre el teaser. */}
-      <div className={`gate-center ${reunited ? "is-open" : "is-sealed"}`}>
-        {canPlay && (
-          <button type="button" onClick={open} className="grid size-full cursor-pointer place-items-center" aria-label="Ver el teaser">
-            <span className="grid size-16 place-items-center rounded-full bg-white/90 text-[#8f0a1f] shadow-[0_0_40px_rgb(255_255_255/0.8)]">
-              <Play aria-hidden className="size-7 translate-x-0.5 fill-current" />
-            </span>
-          </button>
-        )}
-      </div>
+      {canEnter ? (
+        <button
+          ref={portal}
+          type="button"
+          onClick={enter}
+          disabled={phase !== "idle"}
+          aria-label="Cruzar el portal y ver el teaser"
+          className="gate-center is-open is-enterable cursor-pointer"
+        />
+      ) : (
+        <div className={`gate-center ${reunited ? "is-open" : "is-sealed"}`} />
+      )}
 
-      <p className="gate-center-label font-[family-name:var(--font-display)] text-[clamp(1.4rem,3vw,2.4rem)] font-black uppercase tracking-[0.2em] [text-shadow:0_2px_20px_rgb(0_0_0/0.7)]">
-        {seen ? `La web abre el ${launchLabel}` : reunited ? (canPlay ? "Cruza el portal" : "El reencuentro") : "27.12"}
+      <p className="gate-center-label pointer-events-none font-[family-name:var(--font-display)] text-[clamp(1.4rem,3vw,2.4rem)] font-black uppercase tracking-[0.2em] [text-shadow:0_2px_20px_rgb(0_0_0/0.7)]">
+        {seen ? `La web abre el ${launchLabel}` : reunited ? (canEnter ? "Cruza el portal" : "El reencuentro") : "27.12"}
       </p>
 
-      {canPlay && (
-        <dialog
-          ref={dialog}
-          onClose={onClose}
-          aria-label="Teaser Shuffle Warriors Perú 2027"
-          className="video-dialog m-auto w-[min(92vw,calc(80svh*16/9),1200px)] overflow-visible bg-transparent p-0 backdrop:bg-black"
-        >
-          <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
-            {playing && (
-              <iframe
-                ref={frame}
-                src={`https://www.youtube-nocookie.com/embed/${teaserId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`}
-                title="Teaser Shuffle Warriors Perú 2027"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-                onLoad={(e) => e.currentTarget.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*")}
-                className="absolute inset-0 size-full"
+      {phase === "entering" && <div aria-hidden className="enter-flash" />}
+
+      {canEnter && (
+        <dialog ref={dialog} onClose={onClose} aria-label="Teaser Shuffle Warriors Perú 2027" className="teaser-dialog m-auto overflow-visible bg-transparent p-0">
+          {phase === "watching" &&
+            (isVideo ? (
+              <video
+                src={teaser}
+                autoPlay
+                controls
+                playsInline
+                onEnded={() => dialog.current?.close()}
+                className="max-h-[88svh] w-[min(92vw,calc(88svh*9/16))] rounded-2xl bg-black"
               />
-            )}
-          </div>
+            ) : (
+              <iframe
+                src={`https://www.instagram.com/reel/${teaser}/embed/`}
+                title="Teaser Shuffle Warriors Perú 2027"
+                allow="autoplay; encrypted-media; fullscreen"
+                className="h-[min(88svh,780px)] w-[min(92vw,440px)] rounded-2xl bg-white"
+              />
+            ))}
           <button
             type="button"
             onClick={() => dialog.current?.close()}

@@ -7,7 +7,8 @@ import { CenterPortal } from "./teaser-portal";
  */
 
 const REUNION = "2026-12-27T00:00:00-05:00";
-const TEASER_YOUTUBE_ID: string | null = null; // ID del teaser en YouTube cuando se publique
+// Teaser: código del reel de Instagram (instagram.com/reel/<código>/) o, mejor, el .mp4 en /public (se reproduce solo, sin clic extra).
+const TEASER: string | null = null;
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
 const SCENE = "/sites/cslunited/teaser/escena.jpg"; // 1920x1088: historia original al centro, lados expandidos con IA (ComfyUI local)
 const SCENE_RATIO = 1920 / 1088;
@@ -17,7 +18,7 @@ const SCENE_RATIO = 1920 / 1088;
 type Warrior = { name: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
 const RETURNING: Warrior[] = [
   { name: "Rodro", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 30, xm: 41, g: 78, gm: 79, h: 18 },
-  { name: "Chaki", ig: null, photo: null, date: "2026-12-18", x: 70, xm: 59, g: 78, gm: 79, h: 18 },
+  { name: "Sheiki", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-18", x: 70, xm: 59, g: 78, gm: 79, h: 18 },
   { name: null, ig: null, photo: null, date: "2026-12-19", x: 20, xm: 39.5, g: 71, gm: 68, h: 12 },
   { name: null, ig: null, photo: null, date: "2026-12-20", x: 80, xm: 60.5, g: 71, gm: 68, h: 12 },
   { name: null, ig: null, photo: null, date: "2026-12-21", x: 36, xm: 39.5, g: 66, gm: 57, h: 6 },
@@ -55,7 +56,7 @@ function Gate({ w, open }: { w: Warrior; open: boolean }) {
 }
 
 /** `now`/`teaserId` solo los fuerza la vista previa (/swp-2027/preview/suspense?fecha=…). */
-export function Teaser({ now, teaserId = TEASER_YOUTUBE_ID }: { now?: number; teaserId?: string | null }) {
+export function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string | null }) {
   const t = now ?? nowMs();
   const reunited = isPast(REUNION, t);
   const opened = RETURNING.filter((w) => isPast(w.date, t)).length;
@@ -69,7 +70,7 @@ export function Teaser({ now, teaserId = TEASER_YOUTUBE_ID }: { now?: number; te
         {RETURNING.map((w) => (
           <Gate key={w.date} w={w} open={isPast(w.date, t)} />
         ))}
-        <CenterPortal reunited={reunited} teaserId={reunited ? teaserId : null} launchLabel={LAUNCH_LABEL} />
+        <CenterPortal reunited={reunited} teaser={reunited ? teaser : null} launchLabel={LAUNCH_LABEL} />
       </div>
 
       <p className="absolute inset-x-0 top-[9svh] z-[90] px-5 text-center text-[clamp(1.2rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/95 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
