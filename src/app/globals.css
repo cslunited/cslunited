@@ -213,3 +213,37 @@ section[id] { scroll-margin-top: 4.5rem; }
   .faq::details-content { transition: none; }
 }
 @keyframes fade { from { opacity: 0; } }
+
+/* Cursor-lupa: punto que invierte colores; sobre las fotos invertidas revela los reales. */
+.cursor-lens {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: invert(1);
+  transition: width 300ms var(--ease-out-expo), height 300ms var(--ease-out-expo), border-radius 300ms var(--ease-out-expo), opacity 200ms;
+}
+@media (pointer: coarse) {
+  .cursor-lens { display: none; }
+  /* En táctil, mantener pulsada la foto muestra los colores reales. */
+  .inverted:active { filter: none; }
+}
+.inverted { filter: invert(1); }
+
+/* Logo luminoso de la FAQ: neón con brillo; el rayo se traza al entrar en pantalla. */
+.glow-logo { filter: drop-shadow(0 0 6px #fd8a31) drop-shadow(0 0 22px #fd0331) drop-shadow(0 6px 40px rgb(253 3 49 / 0.6)); }
+.glow-logo-bolt { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@supports (animation-timeline: view()) {
+  .glow-logo-bolt {
+    animation: draw linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 40%;
+  }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { .glow-logo-bolt { animation: none; } }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Plus, Zap } from "lucide-react";
+import { ArrowUpRight, Globe2, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
+import { CursorLens } from "./cursor-lens";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
@@ -16,6 +17,34 @@ const TICKETS_URL = INSTAGRAM;
 
 const display = "font-[family-name:var(--font-display)] font-black uppercase tracking-tight";
 const lit = "[text-shadow:0_4px_28px_rgb(253_3_49/0.45)]";
+
+// Sede: cámbiala cuando se confirme; el mapa del pie usa `query`.
+const VENUE = { name: "Lima, Perú · Sede por anunciar", query: "Lima, Perú" };
+
+// Fotos de la SWP 2025 (Instagram @csl.united), recortadas a 400x556.
+const DANCER_PHOTOS = [
+  "Bailarín en la rave de la SWP 2025",
+  "Bailarina en la pista de la SWP 2025",
+  "Campeón de Open Style con su cuadro",
+  "Batalla en el torneo de la SWP 2025",
+  "Bailarín posando en el set de fotos",
+  "Competidor de espaldas antes de su ronda",
+  "Campeones de Shuffle 2vs2",
+].map((alt, i) => ({ src: `/sites/cslunited/bailarines/${i + 1}.jpg`, alt }));
+
+// Rellena name/country/photo cuando se revele cada juez.
+type Judge = { category: string; name: string | null; country: string | null; photo: string | null };
+const judges: Judge[] = [
+  { category: "Shuffle 1vs1", name: null, country: null, photo: null },
+  { category: "Shuffle 2vs2", name: null, country: null, photo: null },
+  { category: "Open Style 1vs1", name: null, country: null, photo: null },
+];
+
+const stats = [
+  { icon: Users, value: "+1.3K", label: "Comunidad", text: "Bailarines y fans que siguen a CSL United en Instagram." },
+  { icon: Globe2, value: "6 países", label: "En el jurado", text: "Perú, Colombia, Argentina, Chile, Brasil y EE. UU. en las ediciones 2024 y 2025." },
+  { icon: Trophy, value: "3", label: "Categorías", text: "Shuffle 1vs1, Shuffle 2vs2 y Open Style 1vs1." },
+];
 
 const program = [
   { title: "Meet Up", text: "Arrancamos juntos: inscripciones, cyphers y la comunidad entera bailando para calentar el fin de semana." },
@@ -72,14 +101,66 @@ function CtaButton({ href, children, solid = false }: { href: string; children: 
   );
 }
 
-/** Hueco de foto: cámbialo por <Image src="/sites/cslunited/..."> cuando haya fotos del evento. */
-function PhotoSlot({ label, className = "" }: { label: string; className?: string }) {
+/** Póster de juez al estilo SWP 2025: cinta crema arriba y nombre gigante detrás. */
+function JudgePoster({ category, name, country, photo }: Judge) {
+  const shown = name ?? "Por anunciar";
   return (
-    <div
-      role="img"
-      aria-label={label}
-      className={`grain relative overflow-hidden rounded-2xl bg-[linear-gradient(140deg,#fd8a31_0%,#fd0331_45%,#5a0814_100%)] shadow-[0_18px_40px_-18px_rgb(253_3_49/0.6)] ${className}`}
-    />
+    <article className="grain relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffb347_0%,#fd0331_45%,#8f0a1f_100%)] shadow-[0_24px_50px_-24px_rgb(253_3_49/0.7)]">
+      <p className="relative z-10 flex items-center justify-center gap-2 bg-[#eecf8f] py-1.5 text-xs font-extrabold uppercase text-[#3b0a12]">
+        Juez <Zap aria-hidden className="size-3 fill-current" /> {category}
+      </p>
+      <p
+        aria-hidden
+        className={`${display} absolute inset-x-0 top-[18%] -z-10 text-center text-[5.5rem] leading-[0.8] text-transparent opacity-60 [-webkit-text-stroke:2px_#ffd0d8]`}
+      >
+        SWP<br />SWP<br />SWP
+      </p>
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element -- recorte del póster
+        <img src={photo} alt={shown} className="absolute inset-x-0 bottom-0 -z-10 h-[85%] w-full object-cover object-top" />
+      )}
+      <div className="mt-auto p-5 text-center">
+        {country && <p className="text-sm font-semibold text-white">{country}</p>}
+        <h3 className={`${display} text-3xl leading-none text-[#3b0a12] [-webkit-text-stroke:1px_#ff4159] [paint-order:stroke_fill] sm:text-4xl`}>
+          {shown}
+        </h3>
+      </div>
+    </article>
+  );
+}
+
+/** Rayo de CSL en neón: se traza al entrar en pantalla. */
+function GlowLogo({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 160" aria-hidden className={`glow-logo overflow-visible ${className}`}>
+      <circle cx="60" cy="80" r="56" fill="none" stroke="#fd0331" strokeWidth="3" opacity="0.5" />
+      <path
+        d="M78 22 L36 78 H66 L44 138"
+        fill="none"
+        stroke="#ffd9a0"
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        className="glow-logo-bolt"
+      />
+    </svg>
+  );
+}
+
+function FaqList({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <div className="divide-y divide-white/15 border-y border-white/15">
+      {items.map((f) => (
+        <details key={f.q} className="faq group">
+          <summary className="flex cursor-pointer list-none items-center gap-4 py-5 text-lg font-semibold transition-colors hover:text-[#eecf8f] [&::-webkit-details-marker]:hidden">
+            {f.q}
+            <Plus aria-hidden className="ml-auto size-5 shrink-0 text-[#fd8a31] transition-transform duration-300 group-open:rotate-45" />
+          </summary>
+          <p className="pb-5 text-white/75">{f.a}</p>
+        </details>
+      ))}
+    </div>
   );
 }
 
@@ -101,6 +182,7 @@ function Ticker() {
 export default function Swp2027() {
   return (
     <main className="overflow-x-clip">
+      <CursorLens />
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
           <a href="#inicio" className={`${display} text-xl`}>
@@ -173,9 +255,14 @@ export default function Swp2027() {
           <p className="font-semibold text-[#eecf8f]">Comunidad, respeto y ganas de bailar.</p>
         </div>
         <div className="grid grid-cols-6 grid-rows-[repeat(2,minmax(0,9rem))] gap-3 sm:grid-rows-[repeat(2,minmax(0,12rem))]">
-          <PhotoSlot label="Foto: la comunidad en el meet up" className="col-span-4 row-span-2" />
-          <PhotoSlot label="Foto: batalla del torneo" className="col-span-2" />
-          <PhotoSlot label="Foto: podio" className="col-span-2" />
+          {[
+            ["torneo.jpg", "Batalla durante el torneo de la SWP 2025", "col-span-4 row-span-2"],
+            ["campeones.jpg", "Campeones de la SWP 2025 con la bandera de Colombia", "col-span-2"],
+            ["podio.jpg", "Podio de la SWP 2025", "col-span-2"],
+          ].map(([file, alt, span]) => (
+            // eslint-disable-next-line @next/next/no-img-element -- fotos ya recortadas a su tamaño
+            <img key={file} src={`/sites/cslunited/${file}`} alt={alt} loading="lazy" className={`size-full rounded-2xl object-cover ${span}`} />
+          ))}
         </div>
       </section>
 
@@ -209,16 +296,32 @@ export default function Swp2027() {
         </ul>
       </section>
 
-      {/* Jueces */}
+      {/* Bailarines: fotos invertidas; el cursor revela sus colores reales */}
+      <section aria-label="Bailarines de la comunidad" className="py-16">
+        <div className="flex gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:thin] [justify-content:safe_center]">
+          {DANCER_PHOTOS.map((photo) => (
+            // eslint-disable-next-line @next/next/no-img-element -- tamaño fijo, sin necesidad de optimización
+            <img
+              key={photo.src}
+              src={photo.src}
+              alt={photo.alt}
+              width={200}
+              height={278}
+              loading="lazy"
+              data-lens
+              className="inverted h-[278px] w-[200px] shrink-0 object-cover"
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Jueces: pósters como los de la SWP 2025 */}
       <section id="jueces" className="mx-auto max-w-6xl px-5 py-24">
         <Title>Jueces</Title>
         <p className="mt-3 max-w-prose text-white/75">Jurado nacional e internacional. Los revelamos uno a uno en nuestro Instagram.</p>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="group relative last:col-span-2 sm:last:col-span-1">
-              <PhotoSlot label={`Juez ${n}, por anunciar`} className="aspect-[3/4] w-full" />
-              <p className={`${display} absolute inset-x-0 bottom-5 text-center text-base text-white sm:text-2xl lg:text-3xl`}>Por anunciar</p>
-            </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-3">
+          {judges.map((j) => (
+            <JudgePoster key={j.category} {...j} />
           ))}
         </div>
       </section>
@@ -254,6 +357,27 @@ export default function Swp2027() {
         </div>
       </section>
 
+      {/* Cifras sobre foto de la comunidad */}
+      <section className="relative isolate overflow-hidden px-5 py-28 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo */}
+        <img src="/sites/cslunited/comunidad.jpg" alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#140306_0%,rgb(20_3_6/0.78)_30%,rgb(20_3_6/0.78)_70%,#140306_100%)]" />
+        <Title>Construyendo la escena</Title>
+        <p className="mx-auto mt-4 max-w-xl text-white/80">
+          La SWP reúne a quienes vienen a competir y a quienes la siguen desde casa por redes.
+        </p>
+        <ul className="mx-auto mt-14 grid max-w-5xl gap-12 sm:grid-cols-3">
+          {stats.map(({ icon: Icon, value, label, text }) => (
+            <li key={label}>
+              <Icon aria-hidden className="mx-auto size-9 text-[#fd8a31]" strokeWidth={1.75} />
+              <p className={`${display} mt-4 text-4xl text-white`}>{value}</p>
+              <p className={`${display} text-lg text-[#eecf8f]`}>{label}</p>
+              <p className="mx-auto mt-2 max-w-64 text-sm text-white/75">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* Historia */}
       <section className="mx-auto max-w-6xl px-5 py-24">
         <Title>Nuestra historia</Title>
@@ -268,19 +392,13 @@ export default function Swp2027() {
         </ol>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl px-5 py-24">
+      {/* FAQ: preguntas a los lados del logo luminoso */}
+      <section id="faq" className="mx-auto max-w-6xl px-5 py-24">
         <Title className="text-center">Preguntas frecuentes</Title>
-        <div className="mt-10 divide-y divide-white/15 border-y border-white/15">
-          {faqs.map((f) => (
-            <details key={f.q} className="faq group">
-              <summary className="flex cursor-pointer list-none items-center gap-4 py-5 text-lg font-semibold transition-colors hover:text-[#eecf8f] [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <Plus aria-hidden className="ml-auto size-5 shrink-0 text-[#fd8a31] transition-transform duration-300 group-open:rotate-45" />
-              </summary>
-              <p className="pb-5 text-white/75">{f.a}</p>
-            </details>
-          ))}
+        <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
+          <FaqList items={faqs.slice(0, 2)} />
+          <GlowLogo className="order-first mx-auto h-48 lg:order-none lg:h-80" />
+          <FaqList items={faqs.slice(2)} />
         </div>
       </section>
 
@@ -300,18 +418,49 @@ export default function Swp2027() {
 
       <Ticker />
 
-      <footer className="mx-auto grid max-w-6xl gap-8 px-5 py-14 text-sm sm:grid-cols-3">
+      <footer className="mx-auto grid max-w-6xl gap-10 px-5 py-16 text-sm sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.6fr]">
         <div>
           <p className={`${display} text-2xl`}>
             CSL <span className="text-[#fd0331]">United</span>
           </p>
-          <p className="mt-2 text-white/60">Comunidad Cutting Shapes / Shuffle · Lima, Perú</p>
+          <p className="mt-2 max-w-60 text-white/60">Comunidad Cutting Shapes / Shuffle de Lima, Perú.</p>
+          <p className="mt-6 text-white/40">© 2027 CSL United</p>
         </div>
-        <ul className="space-y-1">
-          <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-[#eecf8f] hover:underline">Instagram</a></li>
-          <li><a href={LINKTREE} target="_blank" rel="noopener noreferrer" className="hover:text-[#eecf8f] hover:underline">Linktree</a></li>
-        </ul>
-        <p className="text-white/50 sm:text-right">© 2027 CSL United</p>
+        <nav aria-label="Secciones">
+          <p className={`${display} text-[#eecf8f]`}>Páginas</p>
+          <ul className="mt-3 space-y-2">
+            {[
+              ["#inicio", "Inicio"],
+              ["#evento", "El evento"],
+              ["#categorias", "Categorías"],
+              ["#jueces", "Jueces"],
+              ["#entradas", "Entradas"],
+              ["#faq", "Preguntas frecuentes"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <a href={href} className="text-white/75 hover:text-[#eecf8f] hover:underline">{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <p className={`${display} text-[#eecf8f]`}>Redes</p>
+          <ul className="mt-3 space-y-2">
+            <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="text-white/75 hover:text-[#eecf8f] hover:underline">Instagram · @csl.united</a></li>
+            <li><a href={LINKTREE} target="_blank" rel="noopener noreferrer" className="text-white/75 hover:text-[#eecf8f] hover:underline">Linktree</a></li>
+          </ul>
+        </div>
+        <div>
+          <p className={`${display} text-[#eecf8f]`}>Ubicación</p>
+          <p className="mt-3 text-white/75">{VENUE.name}</p>
+          <iframe
+            title={`Mapa: ${VENUE.name}`}
+            src={`https://www.google.com/maps?q=${encodeURIComponent(VENUE.query)}&output=embed`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="mt-3 h-44 w-full rounded-xl border border-white/15 grayscale invert-[0.9] hue-rotate-180"
+          />
+        </div>
       </footer>
     </main>
   );
