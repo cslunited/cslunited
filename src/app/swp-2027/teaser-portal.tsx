@@ -58,7 +58,7 @@ export function CenterPortal({ reunited, teaser, launchLabel }: { reunited: bool
       {phase === "entering" && <div aria-hidden className="enter-flash" />}
 
       {canEnter && (
-        <dialog ref={dialog} onClose={onClose} aria-label="Teaser Shuffle Warriors Perú 2027" className="teaser-dialog m-auto overflow-visible bg-transparent p-0">
+        <dialog ref={dialog} onClose={onClose} aria-label="Teaser" className="teaser-dialog m-auto overflow-visible bg-transparent p-0">
           {phase === "watching" &&
             (isVideo ? (
               <video
@@ -72,7 +72,7 @@ export function CenterPortal({ reunited, teaser, launchLabel }: { reunited: bool
             ) : (
               <iframe
                 src={`https://www.instagram.com/reel/${teaser}/embed/`}
-                title="Teaser Shuffle Warriors Perú 2027"
+                title="Teaser"
                 allow="autoplay; encrypted-media; fullscreen"
                 className="h-[min(88svh,780px)] w-[min(92vw,440px)] rounded-2xl bg-white"
               />

@@ -6,31 +6,37 @@ import { CenterPortal } from "./teaser-portal";
  * Diez portales se abren solos, uno al día, hasta el reencuentro (27 dic): ahí el portal central abre el teaser.
  */
 
-const REUNION = "2026-12-27T00:00:00-05:00";
+export const REUNION = "2026-12-27T00:00:00-05:00"; // si cambia, cámbialo también en src/proxy.ts
 // Teaser: código del reel de Instagram (instagram.com/reel/<código>/) o, mejor, el .mp4 en /public (se reproduce solo, sin clic extra).
 const TEASER: string | null = null;
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
 const SCENE = "/sites/cslunited/teaser/escena.jpg"; // 1920x1088: historia original al centro, lados expandidos con IA (ComfyUI local)
 const SCENE_RATIO = 1920 / 1088;
 
-// Los que vuelven, en orden de aparición. `photo`: recorte de su historia (el portal con la persona); `ig`: usuario sin @.
+// Los que vuelven, en orden de aparición. `phrase`: la frase de su historia (es el título de la pestaña mientras sea la última). `photo`: recorte de su historia (el portal con la persona); `ig`: usuario sin @.
 // Posición sobre la escena, en %: x/xm (escritorio/móvil), suelo g/gm, alto h (en móvil se usa al 60 %).
-type Warrior = { name: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
+type Warrior = { name: string | null; phrase: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
 const RETURNING: Warrior[] = [
-  { name: "Rodro", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 30, xm: 41, g: 78, gm: 79, h: 18 },
-  { name: "Sheiki", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-18", x: 70, xm: 59, g: 78, gm: 79, h: 18 },
-  { name: null, ig: null, photo: null, date: "2026-12-19", x: 20, xm: 39.5, g: 71, gm: 68, h: 12 },
-  { name: null, ig: null, photo: null, date: "2026-12-20", x: 80, xm: 60.5, g: 71, gm: 68, h: 12 },
-  { name: null, ig: null, photo: null, date: "2026-12-21", x: 36, xm: 39.5, g: 66, gm: 57, h: 6 },
-  { name: null, ig: null, photo: null, date: "2026-12-22", x: 64, xm: 60.5, g: 66, gm: 57, h: 6 },
-  { name: null, ig: null, photo: null, date: "2026-12-23", x: 26, xm: 39, g: 68, gm: 61, h: 8 },
-  { name: null, ig: null, photo: null, date: "2026-12-24", x: 74, xm: 61, g: 68, gm: 61, h: 8 },
-  { name: null, ig: null, photo: null, date: "2026-12-25", x: 13, xm: 45, g: 82, gm: 89, h: 15 },
-  { name: null, ig: null, photo: null, date: "2026-12-26", x: 87, xm: 55, g: 82, gm: 89, h: 15 },
+  { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 30, xm: 41, g: 78, gm: 79, h: 18 },
+  { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-18", x: 70, xm: 59, g: 78, gm: 79, h: 18 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-19", x: 20, xm: 39.5, g: 71, gm: 68, h: 12 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-20", x: 80, xm: 60.5, g: 71, gm: 68, h: 12 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-21", x: 36, xm: 39.5, g: 66, gm: 57, h: 6 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 64, xm: 60.5, g: 66, gm: 57, h: 6 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 26, xm: 39, g: 68, gm: 61, h: 8 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-24", x: 74, xm: 61, g: 68, gm: 61, h: 8 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 13, xm: 45, g: 82, gm: 89, h: 15 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 87, xm: 55, g: 82, gm: 89, h: 15 },
 ];
 
 const nowMs = () => Date.now();
 const isPast = (iso: string, now: number) => now >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
+
+/** Frase de la última historia revelada (sin nombrar el evento antes del reencuentro). */
+export function currentPhrase(now = nowMs()) {
+  const said = RETURNING.filter((w) => w.phrase && isPast(w.date, now));
+  return said.at(-1)?.phrase ?? "The time is coming";
+}
 
 function Gate({ w, open }: { w: Warrior; open: boolean }) {
   const style = { "--x": w.x, "--xm": w.xm, "--g": w.g, "--gm": w.gm, "--h": w.h, zIndex: Math.round(w.g) } as React.CSSProperties;
@@ -63,7 +69,7 @@ export function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#1a1626] text-white">
-      <h1 className="sr-only">Shuffle Warriors Perú 2027. Próximamente.</h1>
+      <h1 className="sr-only">{reunited ? "Shuffle Warriors Perú 2027" : currentPhrase(t)}</h1>
       <div className="scene" style={{ "--ratio": SCENE_RATIO } as React.CSSProperties}>
         {/* eslint-disable-next-line @next/next/no-img-element -- fondo fijo de la escena; los portales se posicionan sobre él en % */}
         <img src={SCENE} alt="" className="absolute inset-0 size-full" fetchPriority="high" />
