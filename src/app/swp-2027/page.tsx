@@ -211,7 +211,9 @@ export default function Swp2027() {
       </div>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
-          <a href="#inicio" className={`${display} text-xl`}>
+          <a href="#inicio" className={`${display} flex items-center gap-2 text-xl`}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo PNG pequeño */}
+            <img src="/sites/cslunited/logos/csl-s-blanco.png" alt="" width={99} height={200} className="h-7 w-auto" />
             CSL <span className="text-[#fd0331]">United</span>
           </a>
           <div className="hidden gap-7 text-sm font-medium md:flex">
@@ -249,8 +251,16 @@ export default function Swp2027() {
         <h1 className="relative">
           <span className="sr-only">Shuffle Warriors Perú 2027</span>
           <span aria-hidden className={`${display} ignite block text-[clamp(4.5rem,19vw,10rem)] leading-[0.82] text-white`}>
-            SWP
-            <br />
+            {/* Logo SWP 2025 hasta que llegue el de 2027. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo PNG con transparencia */}
+            <img
+              src="/sites/cslunited/logos/swp-2025-blanco.png"
+              alt=""
+              width={1000}
+              height={694}
+              fetchPriority="high"
+              className="mx-auto mb-3 w-[clamp(15rem,62vw,25rem)] drop-shadow-[0_6px_30px_rgb(253_3_49/0.6)]"
+            />
             2027
           </span>
           <span aria-hidden className="streak pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/80 to-transparent mix-blend-overlay" />
@@ -494,7 +504,9 @@ export default function Swp2027() {
 
       <footer className="mx-auto grid max-w-6xl gap-10 px-5 py-16 text-sm sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.6fr]">
         <div>
-          <p className={`${display} text-2xl`}>
+          <p className={`${display} flex items-center gap-3 text-2xl`}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo PNG pequeño */}
+            <img src="/sites/cslunited/logos/csl-s-blanco.png" alt="" width={99} height={200} className="h-10 w-auto" />
             CSL <span className="text-[#fd0331]">United</span>
           </p>
           <p className="mt-2 max-w-60 text-white/60">Comunidad Cutting Shapes / Shuffle de Lima, Perú.</p>
