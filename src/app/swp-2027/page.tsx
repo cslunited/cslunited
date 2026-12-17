@@ -7,7 +7,7 @@ import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
-import { VideoButton, VideoDialog, YouTubeFacade } from "./video";
+import { BackgroundVideos, VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
@@ -199,16 +199,6 @@ export default function Swp2027() {
   return (
     <main className="overflow-x-clip">
       <CursorLens />
-
-      {/* Intro: pantalla de carga roja que se aparta como un telón (solo CSS, también sin JS). */}
-      <div aria-hidden className="intro fixed inset-0 z-[100] flex items-end justify-between gap-4 bg-[#fd0331] p-5 sm:p-8">
-        <div className="intro-drop absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
-          <span className="w-px flex-1 bg-[#eecf8f]" />
-          <Zap className="size-9 fill-[#eecf8f] text-[#eecf8f] sm:size-12" />
-        </div>
-        <span className={`${display} text-[clamp(2.5rem,9vw,7rem)] leading-none`}>CARGANDO…</span>
-        <span className={`${display} intro-count text-[clamp(2.5rem,9vw,7rem)] leading-none`} />
-      </div>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
           <a href="#inicio" className={`${display} flex items-center gap-2 text-xl`}>
@@ -246,6 +236,7 @@ export default function Swp2027() {
         {/* Cintas de luz de los pósters */}
         <div aria-hidden className="absolute -left-1/4 top-[18%] -z-10 h-40 w-[150%] -rotate-12 rounded-full bg-[#ffb347]/40 blur-3xl" />
         <div aria-hidden className="absolute -left-1/4 bottom-[14%] -z-10 h-28 w-[150%] rotate-6 rounded-full bg-[#ff4159]/45 blur-3xl" />
+        <BackgroundVideos ids={BATTLES.map((b) => b.id)} />
         <ImageTrail images={DANCER_PHOTOS.map((p) => p.src)} />
 
         <h1 className="relative">
@@ -265,7 +256,7 @@ export default function Swp2027() {
           </span>
           <span aria-hidden className="streak pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/80 to-transparent mix-blend-overlay" />
         </h1>
-        <p className="rise max-w-md text-base font-semibold text-white sm:text-lg" style={{ "--d": "700ms" } as React.CSSProperties}>
+        <p className="rise max-w-md text-base font-semibold text-white [text-shadow:0_2px_14px_rgb(20_3_6/0.85)] sm:text-lg" style={{ "--d": "700ms" } as React.CSSProperties}>
           Shuffle Warriors Perú · Lima. El torneo de Cutting Shapes y Shuffle de CSL United.
         </p>
         <div className="rise" style={{ "--d": "850ms" } as React.CSSProperties}>

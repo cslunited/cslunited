@@ -8,6 +8,36 @@ type Video = { id: string; title: string };
 const thumb = (id: string, hi = false) => `https://i.ytimg.com/vi/${id}/${hi ? "maxresdefault" : "hqdefault"}.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
+/**
+ * Batallas en bucle, mudas y sin controles, de fondo en la portada.
+ * No se cargan con "reducir movimiento" ni con ahorro de datos: entonces queda solo el fondo rojo.
+ */
+export function BackgroundVideos({ ids }: { ids: string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const box = ref.current;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!box || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const [first, ...rest] = ids;
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${first}?autoplay=1&mute=1&loop=1&playlist=${[first, ...rest].join(",")}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3`;
+    f.title = "Batallas de la SWP 2025 (fondo decorativo)";
+    f.allow = "autoplay; encrypted-media";
+    f.tabIndex = -1;
+    // Aparece cuando el vídeo ya arrancó, no con la pantalla negra de carga de YouTube.
+    let t = 0;
+    f.onload = () => (t = window.setTimeout(() => f.setAttribute("data-ready", ""), 1500));
+    box.append(f);
+    return () => {
+      clearTimeout(t);
+      f.remove();
+    };
+  }, [ids]);
+
+  return <div ref={ref} aria-hidden className="bg-videos absolute inset-0 -z-20 overflow-hidden opacity-60" />;
+}
+
 /** Botón que abre un vídeo en la ventana negra (<VideoDialog />). */
 export function VideoButton({ id, title, className, children }: Video & { className?: string; children: React.ReactNode }) {
   return (
