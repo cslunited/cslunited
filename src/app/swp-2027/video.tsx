@@ -8,34 +8,97 @@ type Video = { id: string; title: string };
 const thumb = (id: string, hi = false) => `https://i.ytimg.com/vi/${id}/${hi ? "maxresdefault" : "hqdefault"}.jpg`;
 const watch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
+export type Clip = { id: string; start: number; end: number };
+
+const send = (f: HTMLIFrameElement, func: string, args: unknown[] = []) =>
+  f.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+
+/** Lee un mensaje del reproductor de YouTube (API de iframe por postMessage); null si no es suyo. */
+function ytMessage(e: MessageEvent): { event?: string; info?: unknown } | null {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || typeof e.data !== "string") return null;
+  try {
+    return JSON.parse(e.data);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Batallas en bucle, mudas y sin controles, de fondo en la portada.
- * No se cargan con "reducir movimiento" ni con ahorro de datos: entonces queda solo el fondo rojo.
+ * Fondo de vídeo: encadena cortes de batallas (solo los tramos con baile), mudo y sin controles, en bucle.
+ * `lazy`: el reproductor se crea al acercarse a pantalla. No se carga con "reducir movimiento" ni con ahorro de datos:
+ * entonces queda el fondo de la sección.
  */
-export function BackgroundVideos({ ids }: { ids: string[] }) {
+export function BackgroundVideos({ clips, lazy = false, className = "" }: { clips: Clip[]; lazy?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const box = ref.current;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!box || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const [first, ...rest] = ids;
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${first}?autoplay=1&mute=1&loop=1&playlist=${[first, ...rest].join(",")}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3`;
-    f.title = "Batallas de la SWP 2025 (fondo decorativo)";
-    f.allow = "autoplay; encrypted-media";
-    f.tabIndex = -1;
-    // Aparece cuando el vídeo ya arrancó, no con la pantalla negra de carga de YouTube.
-    let t = 0;
-    f.onload = () => (t = window.setTimeout(() => f.setAttribute("data-ready", ""), 1500));
-    box.append(f);
-    return () => {
-      clearTimeout(t);
-      f.remove();
-    };
-  }, [ids]);
+    if (!box || !clips.length || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  return <div ref={ref} aria-hidden className="bg-videos absolute inset-0 -z-20 overflow-hidden opacity-60" />;
+    // Dos reproductores que se turnan: mientras uno muestra su corte, el otro deja cargado el siguiente.
+    const url = (c: Clip, autoplay: boolean) =>
+      `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=${autoplay ? 1 : 0}&mute=1&start=${c.start}&end=${c.end}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    const players = [0, 1].map((n) => {
+      const f = document.createElement("iframe");
+      f.src = url(clips[n % clips.length], n === 0);
+      f.title = "Batallas de la SWP 2025 (fondo decorativo)";
+      f.allow = "autoplay; encrypted-media";
+      f.tabIndex = -1;
+      f.onload = () => {
+        f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: n + 1, channel: "widget" }), "*");
+        send(f, "mute");
+      };
+      return f;
+    });
+    let active = 0; // reproductor visible
+    let next = 2 % clips.length; // próximo corte que se dejará preparado
+    let switching = false; // YouTube avisa del final más de una vez: solo se cambia una
+
+    const onMessage = (e: MessageEvent) => {
+      const n = players.findIndex((f) => f.contentWindow === e.source);
+      const m = n < 0 ? null : ytMessage(e);
+      if (!m) return;
+      const info = m.info as { playerState?: number } | number | undefined;
+      const state = m.event === "onStateChange" ? info : typeof info === "object" ? info?.playerState : undefined;
+      const [cur, standby] = [players[active], players[1 - active]];
+
+      if (n === active && !switching && (state === 0 || m.event === "onError")) {
+        // Fin del corte: arranca el preparado y, cuando ya se ve, el anterior carga el siguiente.
+        switching = true;
+        send(standby, "playVideo");
+      } else if (n !== active && switching && state === 1) {
+        standby.setAttribute("data-ready", "");
+        cur.removeAttribute("data-ready");
+        const c = clips[next];
+        send(cur, "cueVideoById", [{ videoId: c.id, startSeconds: c.start, endSeconds: c.end }]);
+        next = (next + 1) % clips.length;
+        active = 1 - active;
+        switching = false;
+      } else if (n === active && state === 1) {
+        cur.setAttribute("data-ready", ""); // primer corte: aparece cuando ya se mueve
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        box.append(...players);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    window.addEventListener("message", onMessage);
+    if (lazy) io.observe(box);
+    else box.append(...players);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("message", onMessage);
+      players.forEach((f) => f.remove());
+    };
+  }, [clips, lazy]);
+
+  return <div ref={ref} aria-hidden className={`bg-videos absolute inset-0 overflow-hidden ${className}`} />;
 }
 
 /** Botón que abre un vídeo en la ventana negra (<VideoDialog />). */
@@ -79,6 +142,7 @@ export function YouTubeFacade({ id, title, large = false, className = "" }: Vide
  */
 export function VideoDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [video, setVideo] = useState<Video | null>(null);
   const [blocked, setBlocked] = useState(false);
 
@@ -92,10 +156,8 @@ export function VideoDialog() {
     };
     // Errores del reproductor (API de iframe de YouTube): 101/150 = el dueño no permite incrustarlo aquí.
     const onMessage = (e: MessageEvent) => {
-      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || typeof e.data !== "string") return;
-      try {
-        if (JSON.parse(e.data).event === "onError") setBlocked(true);
-      } catch {}
+      if (e.source !== frame.current?.contentWindow) return; // ignora los vídeos de fondo
+      if (ytMessage(e)?.event === "onError") setBlocked(true);
     };
     document.addEventListener("click", onClick);
     window.addEventListener("message", onMessage);
@@ -136,6 +198,7 @@ export function VideoDialog() {
             </div>
           ) : (
             <iframe
+              ref={frame}
               src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`}
               title={video.title}
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"

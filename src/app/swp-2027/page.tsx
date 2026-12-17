@@ -7,7 +7,7 @@ import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
-import { BackgroundVideos, VideoButton, VideoDialog, YouTubeFacade } from "./video";
+import { BackgroundVideos, type Clip, VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
@@ -23,6 +23,27 @@ const YOUTUBE = "https://www.youtube.com/@csl.united";
 // Vídeos de la SWP 2025 en el canal de CSL United.
 // Ojo: YouTube puede bloquear el aftermovie fuera de su web (música con derechos); la ventana de vídeo lo detecta y enlaza a YouTube.
 const AFTERMOVIE = { id: "Q98QmpiydDY", title: "Aftermovie Shuffle Warriors Perú 2025" };
+// Cortes de baile de las batallas 2025 (segundos), sin intros, pausas ni votaciones. Elegidos con los fotogramas de muestra de YouTube.
+const HERO_CLIPS: Clip[] = [
+  { id: "4EEGwbHnV4g", start: 30, end: 42 }, // Final 1vs1
+  { id: "ZDCgo_dMIgw", start: 14, end: 26 }, // Final 2vs2
+  { id: "ivIotM5i5mI", start: 72, end: 84 },
+  { id: "rSd0g02x_JE", start: 24, end: 34 },
+  { id: "hSiBjOMPD98", start: 28, end: 38 },
+  { id: "DZDoABMMDyw", start: 96, end: 106 },
+  { id: "4EEGwbHnV4g", start: 108, end: 118 },
+  { id: "ivIotM5i5mI", start: 96, end: 108 },
+  { id: "ZDCgo_dMIgw", start: 100, end: 112 },
+  { id: "rSd0g02x_JE", start: 84, end: 96 },
+  { id: "hSiBjOMPD98", start: 80, end: 92 },
+  { id: "DZDoABMMDyw", start: 144, end: 154 },
+  { id: "ivIotM5i5mI", start: 162, end: 172 },
+  { id: "rSd0g02x_JE", start: 186, end: 196 },
+  { id: "hSiBjOMPD98", start: 170, end: 182 },
+  { id: "4EEGwbHnV4g", start: 220, end: 232 },
+];
+// La ventana "2027" usa los mismos cortes empezando por la mitad, para no repetir lo que se ve arriba.
+const REVEAL_CLIPS = [...HERO_CLIPS.slice(8), ...HERO_CLIPS.slice(0, 8)];
 const BATTLES = [
   { id: "4EEGwbHnV4g", title: "Final 1vs1 · Rodro vs Gabozz" },
   { id: "ZDCgo_dMIgw", title: "Final 2vs2 · Fam vs Mojarros" },
@@ -236,7 +257,7 @@ export default function Swp2027() {
         {/* Cintas de luz de los pósters */}
         <div aria-hidden className="absolute -left-1/4 top-[18%] -z-10 h-40 w-[150%] -rotate-12 rounded-full bg-[#ffb347]/40 blur-3xl" />
         <div aria-hidden className="absolute -left-1/4 bottom-[14%] -z-10 h-28 w-[150%] rotate-6 rounded-full bg-[#ff4159]/45 blur-3xl" />
-        <BackgroundVideos ids={BATTLES.map((b) => b.id)} />
+        <BackgroundVideos clips={HERO_CLIPS} className="-z-20 opacity-60 mix-blend-luminosity" />
         <ImageTrail images={DANCER_PHOTOS.map((p) => p.src)} />
 
         <h1 className="relative">
@@ -275,17 +296,13 @@ export default function Swp2027() {
         </div>
       </section>
 
-      {/* "2027" gigante como ventana a la foto del público: se encoge al hacer scroll. */}
+      {/* "2027" gigante como ventana a batallas en vídeo: la capa negra multiplica (lo blanco deja ver el vídeo); al hacer scroll se oscurece y las cifras se encogen. */}
       <section aria-label="SWP 2027, Lima" className="reveal relative h-[220svh] bg-black">
-        <div className="sticky top-0 grid h-svh place-items-center overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element -- capa decorativa animada por scroll */}
-          <img src="/sites/cslunited/comunidad.jpg" alt="" className="reveal-photo absolute inset-0 size-full object-cover" />
-          <p
-            aria-hidden
-            className={`${display} reveal-text bg-[url(/sites/cslunited/comunidad.jpg)] bg-cover bg-center bg-clip-text text-[clamp(7rem,32vw,28rem)] leading-[0.85] text-transparent`}
-          >
-            2027
-          </p>
+        <div className="sticky top-0 isolate grid h-svh place-items-center overflow-hidden">
+          <BackgroundVideos clips={REVEAL_CLIPS} lazy className="-z-10" />
+          <div aria-hidden className="reveal-mask absolute inset-0 grid place-items-center bg-black mix-blend-multiply">
+            <p className={`${display} reveal-text text-[clamp(7rem,32vw,28rem)] leading-[0.85] text-white`}>2027</p>
+          </div>
           <p className="reveal-caption absolute bottom-[12svh] text-center text-sm font-bold uppercase tracking-[0.3em] text-[#eecf8f] sm:text-base">
             Lima · Perú · Fecha por anunciar
           </p>

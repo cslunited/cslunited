@@ -159,19 +159,18 @@ section[id] { scroll-margin-top: 4.5rem; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Ventana "2027": la foto llena la pantalla y se queda solo dentro de las cifras. */
+/* Ventana "2027": al entrar se ve el vídeo entero; al bajar, el negro entra y el vídeo se queda solo dentro de las cifras. */
 .reveal { view-timeline: --reveal block; }
-.reveal-photo { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .reveal-photo, .reveal-text, .reveal-caption { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --reveal; }
-    .reveal-photo { animation-name: reveal-photo; animation-range: contain 0% contain 55%; }
+    .reveal-mask, .reveal-text, .reveal-caption { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --reveal; }
+    .reveal-mask { animation-name: reveal-mask; animation-range: contain 0% contain 40%; }
     .reveal-text { animation-name: reveal-text; animation-range: contain 0% contain 70%; }
     .reveal-caption { animation-name: fade; animation-range: contain 60% contain 85%; }
   }
 }
-@keyframes reveal-photo { from { opacity: 1; } to { opacity: 0; scale: 1.15; } }
-@keyframes reveal-text { from { scale: 8; } }
+@keyframes reveal-mask { from { background-color: #fff; } }
+@keyframes reveal-text { from { scale: 3; } }
 
 /* Ventana de vídeo: entra con escala suave; la página no se desplaza mientras está abierta. */
 .video-dialog[open] { animation: dialog-in 450ms var(--ease-out-expo); }
@@ -306,7 +305,6 @@ html:has(.video-dialog[open]) { overflow: hidden; }
 
 
 /* Batallas de fondo en la portada: el vídeo cubre todo (16:9) y toma el rojo del fondo. */
-.bg-videos { mix-blend-mode: luminosity; }
 .bg-videos iframe {
   position: absolute;
   top: 50%;
@@ -317,6 +315,6 @@ html:has(.video-dialog[open]) { overflow: hidden; }
   border: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.35s ease; /* entre cortes: fundido rápido, como un corte de edición */
 }
 .bg-videos iframe[data-ready] { opacity: 1; }
