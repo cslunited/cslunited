@@ -10,7 +10,7 @@ export const REUNION = "2026-12-27T00:00:00-05:00"; // si cambia, cámbialo tamb
 // Teaser: código del reel de Instagram (instagram.com/reel/<código>/) o, mejor, el .mp4 en /public (se reproduce solo, sin clic extra).
 const TEASER: string | null = null;
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
-// Fondo: escena de las historias expandida (Higgsfield). PC 1280x800 y móvil 768x1376; las proporciones están en globals.css (.scene).
+// Fondo: escena de las historias expandida (Higgsfield). PC 2560x1440 y móvil 768x1376; las proporciones están en globals.css (.scene).
 const SCENE_PC = "/sites/cslunited/teaser/escena-pc.jpg";
 const SCENE_MOVIL = "/sites/cslunited/teaser/escena-movil.jpg";
 
@@ -18,16 +18,16 @@ const SCENE_MOVIL = "/sites/cslunited/teaser/escena-movil.jpg";
 // Posición sobre la escena, en %: x/xm (PC/móvil, horizontal/vertical), suelo g/gm, alto h (en móvil se usa al 60 %).
 type Warrior = { name: string | null; phrase: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
 const RETURNING: Warrior[] = [
-  { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 33, xm: 24, g: 69, gm: 66, h: 16 },
-  { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-17", x: 67, xm: 76, g: 69, gm: 66, h: 16 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-19", x: 21, xm: 14, g: 63, gm: 60, h: 10 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-20", x: 79, xm: 86, g: 63, gm: 60, h: 10 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-21", x: 39, xm: 34, g: 58, gm: 56, h: 5 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 61, xm: 66, g: 58, gm: 56, h: 5 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 28, xm: 22, g: 59.5, gm: 57.5, h: 7 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-24", x: 72, xm: 78, g: 59.5, gm: 57.5, h: 7 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 12, xm: 20, g: 84, gm: 86, h: 18 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 88, xm: 80, g: 84, gm: 86, h: 18 },
+  { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 33.5, xm: 24, g: 70, gm: 66, h: 16 },
+  { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-17", x: 66.4, xm: 76, g: 70, gm: 66, h: 16 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-19", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 10 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 10 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 5 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 5 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 7 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-24", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 7 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 13.2, xm: 20, g: 84.1, gm: 86, h: 18 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 80, g: 84.1, gm: 86, h: 18 },
 ];
 
 const nowMs = () => Date.now();
