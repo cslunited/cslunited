@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Globe2, Plus, Trophy, Users, Zap } from "lucide-react";
+import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
 import { CursorLens } from "./cursor-lens";
 import { DistortImage } from "./distort-image";
@@ -7,7 +7,7 @@ import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
-import { YouTubeFacade } from "./video";
+import { VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
@@ -21,7 +21,7 @@ const LINKTREE = "https://linktr.ee/CSL_UNITED";
 const YOUTUBE = "https://www.youtube.com/@csl.united";
 
 // Vídeos de la SWP 2025 en el canal de CSL United.
-// El aftermovie no se puede incrustar (YouTube lo bloquea fuera de su web por derechos de la música): se abre en YouTube.
+// Ojo: YouTube puede bloquear el aftermovie fuera de su web (música con derechos); la ventana de vídeo lo detecta y enlaza a YouTube.
 const AFTERMOVIE = { id: "Q98QmpiydDY", title: "Aftermovie Shuffle Warriors Perú 2025" };
 const BATTLES = [
   { id: "4EEGwbHnV4g", title: "Final 1vs1 · Rodro vs Gabozz" },
@@ -199,6 +199,16 @@ export default function Swp2027() {
   return (
     <main className="overflow-x-clip">
       <CursorLens />
+
+      {/* Intro: pantalla de carga roja que se aparta como un telón (solo CSS, también sin JS). */}
+      <div aria-hidden className="intro fixed inset-0 z-[100] flex items-end justify-between gap-4 bg-[#fd0331] p-5 sm:p-8">
+        <div className="intro-drop absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
+          <span className="w-px flex-1 bg-[#eecf8f]" />
+          <Zap className="size-9 fill-[#eecf8f] text-[#eecf8f] sm:size-12" />
+        </div>
+        <span className={`${display} text-[clamp(2.5rem,9vw,7rem)] leading-none`}>CARGANDO…</span>
+        <span className={`${display} intro-count text-[clamp(2.5rem,9vw,7rem)] leading-none`} />
+      </div>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
           <a href="#inicio" className={`${display} text-xl`}>
@@ -253,7 +263,31 @@ export default function Swp2027() {
         </div>
         <div className="rise flex flex-wrap justify-center gap-3" style={{ "--d": "1000ms" } as React.CSSProperties}>
           <CtaButton href={TICKETS_URL} solid>Reservar entrada</CtaButton>
-          <CtaButton href={`https://www.youtube.com/watch?v=${AFTERMOVIE.id}`}>Ver aftermovie 2025</CtaButton>
+          <VideoButton
+            id={AFTERMOVIE.id}
+            title={AFTERMOVIE.title}
+            className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/40 px-7 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors duration-200 hover:border-[#eecf8f] hover:text-[#eecf8f]"
+          >
+            <Play aria-hidden className="size-4 fill-current transition-transform duration-200 group-hover:scale-110" />
+            Ver aftermovie 2025
+          </VideoButton>
+        </div>
+      </section>
+
+      {/* "2027" gigante como ventana a la foto del público: se encoge al hacer scroll. */}
+      <section aria-label="SWP 2027, Lima" className="reveal relative h-[220svh] bg-black">
+        <div className="sticky top-0 grid h-svh place-items-center overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- capa decorativa animada por scroll */}
+          <img src="/sites/cslunited/comunidad.jpg" alt="" className="reveal-photo absolute inset-0 size-full object-cover" />
+          <p
+            aria-hidden
+            className={`${display} reveal-text bg-[url(/sites/cslunited/comunidad.jpg)] bg-cover bg-center bg-clip-text text-[clamp(7rem,32vw,28rem)] leading-[0.85] text-transparent`}
+          >
+            2027
+          </p>
+          <p className="reveal-caption absolute bottom-[12svh] text-center text-sm font-bold uppercase tracking-[0.3em] text-[#eecf8f] sm:text-base">
+            Lima · Perú · Fecha por anunciar
+          </p>
         </div>
       </section>
 
@@ -345,7 +379,7 @@ export default function Swp2027() {
             Todas las batallas en YouTube <ArrowUpRight aria-hidden className="size-4" />
           </a>
         </div>
-        <YouTubeFacade id={AFTERMOVIE.id} title={AFTERMOVIE.title} large external className="mt-10" />
+        <YouTubeFacade id={AFTERMOVIE.id} title={AFTERMOVIE.title} large className="mt-10" />
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BATTLES.map((b) => (
             <li key={b.id}>
@@ -500,6 +534,7 @@ export default function Swp2027() {
           </div>
         </div>
       </footer>
+      <VideoDialog />
     </main>
   );
 }
