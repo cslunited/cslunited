@@ -11,13 +11,13 @@ export const REUNION = "2026-12-27T00:00:00-05:00"; // si cambia, cámbialo tamb
 const TEASER: string | null = null;
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
 // Fondo: escena de las historias expandida (Higgsfield). PC 2560x1440 y móvil 768x1376; las proporciones están en globals.css (.scene).
-const SCENE_PC = "/sites/cslunited/teaser/escena-pc.jpg";
-const SCENE_MOVIL = "/sites/cslunited/teaser/escena-movil.jpg";
+export const SCENE_PC = "/sites/cslunited/teaser/escena-pc.jpg";
+export const SCENE_MOVIL = "/sites/cslunited/teaser/escena-movil.jpg";
 
 // Los que vuelven, en orden de aparición. `phrase`: la frase de su historia (es el título de la pestaña mientras sea la última). `photo`: recorte de su historia (el portal con la persona); `ig`: usuario sin @.
 // Posición sobre la escena, en %: x/xm (PC/móvil, horizontal/vertical), suelo g/gm, alto h (en móvil se usa al 60 %).
-type Warrior = { name: string | null; phrase: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
-const RETURNING: Warrior[] = [
+export type Warrior = { name: string | null; phrase: string | null; ig: string | null; photo: string | null; date: string; x: number; xm: number; g: number; gm: number; h: number };
+export const RETURNING: Warrior[] = [
   { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 33.5, xm: 24, g: 70, gm: 66, h: 16 },
   { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-17", x: 66.4, xm: 76, g: 70, gm: 66, h: 16 },
   { name: "Naydelin", phrase: "One Day", ig: "naydemonss", photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 10 },
@@ -30,8 +30,8 @@ const RETURNING: Warrior[] = [
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 80, g: 84.1, gm: 86, h: 18 },
 ];
 
-const nowMs = () => Date.now();
-const isPast = (iso: string, now: number) => now >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
+export const nowMs = () => Date.now();
+export const isPast = (iso: string, now: number) => now >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
 
 /** Frase de la última historia revelada (sin nombrar el evento antes del reencuentro). */
 export function currentPhrase(now = nowMs()) {
@@ -39,7 +39,7 @@ export function currentPhrase(now = nowMs()) {
   return said.at(-1)?.phrase ?? "The time is coming";
 }
 
-function Gate({ w, open }: { w: Warrior; open: boolean }) {
+export function Gate({ w, open }: { w: Warrior; open: boolean }) {
   const style = { "--x": w.x, "--xm": w.xm, "--g": w.g, "--gm": w.gm, "--h": w.h, zIndex: Math.round(w.g) } as React.CSSProperties;
   const inner = (
     <>

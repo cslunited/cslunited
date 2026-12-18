@@ -222,26 +222,6 @@ html:has(.video-dialog[open]) { overflow: hidden; }
 }
 @keyframes fade { from { opacity: 0; } }
 
-/* Cursor-lupa: punto que invierte colores; sobre las fotos invertidas revela los reales. */
-.cursor-lens {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 60;
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
-  opacity: 0;
-  pointer-events: none;
-  backdrop-filter: invert(1);
-  transition: width 300ms var(--ease-out-expo), height 300ms var(--ease-out-expo), border-radius 300ms var(--ease-out-expo), opacity 200ms;
-}
-@media (pointer: coarse) {
-  .cursor-lens { display: none; }
-  /* En táctil, mantener pulsada la foto muestra los colores reales. */
-  .inverted:active { filter: none; }
-}
-.inverted { filter: invert(1); }
 
 /* Logo de neón: se enciende con parpadeo al verse; al pasar el ratón, chispas. */
 .neon-tube, .neon-ring {
@@ -397,4 +377,138 @@ a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shado
   .scene { transition: none; }
   .enter-flash, .teaser-dialog[open], .teaser-dialog::backdrop { animation: none; }
   .portal-flash, .landing-flash { animation-duration: 1ms; }
+}
+
+/* ===== Landing: capítulos del reencuentro ===== */
+/* Portada: la escena del suspense; --p (0→1, con el scroll) abre el portal central hasta llenar la pantalla con las batallas. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+.portal-hero { --pl: 45.4; --pt: 35.8; --pw: 8.7; --ph: 22.1; --ratio: 1.7778; }
+@media (orientation: portrait) { .portal-hero { --pl: 42.1; --pt: 38.8; --pw: 16; --ph: 15.4; --ratio: 0.5581; } }
+.hero-stage { container-type: size; }
+.hero-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  translate: -50% -50%;
+  filter: brightness(calc(1 - 0.6 * var(--p)));
+}
+.hero-window {
+  position: absolute;
+  inset: 0;
+  --W: max(100cqw, calc(100cqh * var(--ratio)));
+  --H: calc(var(--W) / var(--ratio));
+  --l: calc(50cqw - var(--W) / 2 + var(--W) * var(--pl) / 100);
+  --t: calc(50cqh - var(--H) / 2 + var(--H) * var(--pt) / 100);
+  --r: calc(100cqw - var(--l) - var(--W) * var(--pw) / 100);
+  --b: calc(100cqh - var(--t) - var(--H) * var(--ph) / 100);
+  --k: calc(1 - var(--p));
+  clip-path: inset(calc(var(--t) * var(--k)) calc(var(--r) * var(--k)) calc(var(--b) * var(--k)) calc(var(--l) * var(--k)));
+  background: #fff;
+}
+/* El portal sigue siendo luz: el vídeo se ve lavado de blanco y se aclara al cruzarlo. */
+.hero-window::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: calc(0.22 * var(--k)); mix-blend-mode: screen; pointer-events: none; }
+.hero-window .bg-videos { filter: saturate(calc(0.7 + 0.3 * var(--p))) brightness(calc(1.15 - 0.15 * var(--p))); }
+.hero-arrival { opacity: 0; }
+.hero-hint { animation: rise 700ms var(--ease-out-expo) both; animation-delay: calc(var(--intro) + 1.4s); }
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .portal-hero { height: 260svh; }
+    .hero-stage { animation: hero-open linear both; animation-timeline: scroll(root); animation-range: 0 150svh; }
+    @keyframes hero-open { 0% { --p: 0; } 100% { --p: 1; } }
+    .hero-stage { animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6); }
+    .hero-copy { animation: hero-fade linear both; animation-timeline: scroll(root); animation-range: 0 45svh; }
+    @keyframes hero-fade { to { opacity: 0; visibility: hidden; translate: 0 -2rem; } }
+    .hero-hint { animation: hero-fade linear both; animation-timeline: scroll(root); animation-range: 0 20svh; }
+    .hero-arrival { animation: hero-arrive linear both; animation-timeline: scroll(root); animation-range: 120svh 160svh; }
+    @keyframes hero-arrive { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+
+    /* Entradas de cada bloque al aparecer en pantalla. */
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 5% entry 70%; }
+    @keyframes reveal { from { opacity: 0; translate: 0 2.5rem; } }
+  }
+}
+@media (orientation: portrait) { .hero-hint { display: none; } }
+
+/* Capítulo 1: fotos con borde de luz de portal; los días como portales pequeños que se encienden. */
+.photo-portal { border-radius: 4px; transition: box-shadow 0.4s, filter 0.4s; filter: saturate(0.85); }
+.photo-portal:hover { filter: none; box-shadow: 0 0 0 2px #fff, 0 0 40px 6px rgb(255 190 210 / 0.6), 0 0 90px 10px rgb(253 3 49 / 0.35); }
+.day-portal {
+  position: absolute; left: 0; top: 0.2rem; width: 14px; height: 24px; border-radius: 2px;
+  background: #fff; box-shadow: 0 0 10px 2px #fff, 0 0 30px 6px rgb(253 3 49 / 0.6);
+  animation: gate-flicker 7s infinite;
+}
+@media (min-width: 64rem) {
+  .day-portal { top: 0; }
+  .days { position: relative; }
+  .days::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 1px; background: linear-gradient(90deg, #fff6, #fd0331, #fff0); }
+}
+
+/* Capítulo 2: galería de portales. */
+.return-card {
+  position: relative; display: block; overflow: hidden; aspect-ratio: 274 / 426; border-radius: 4px;
+  background: #fff; box-shadow: 0 0 6px 1px #fff, 0 0 30px 6px rgb(255 190 210 / 0.45), 0 0 70px 10px rgb(253 3 49 / 0.25);
+  transition: translate 0.35s var(--ease-out-expo), box-shadow 0.35s;
+}
+a.return-card:hover, a.return-card:focus-visible { translate: 0 -6px; box-shadow: 0 0 10px 3px #fff, 0 0 50px 12px rgb(255 190 210 / 0.8), 0 0 120px 20px rgb(253 3 49 / 0.45); }
+.return-card img { transition: scale 0.6s var(--ease-out-expo); }
+a.return-card:hover img { scale: 1.06; }
+.return-card.is-sealed { background: rgb(255 255 255 / 0.03); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.return-slit {
+  position: absolute; left: 50%; top: 14%; bottom: 22%; width: 3px; translate: -50% 0; border-radius: 2px;
+  background: #fff; box-shadow: 0 0 10px 2px #fff, 0 0 30px 6px rgb(253 3 49 / 0.5); animation: slit 3s ease-in-out infinite;
+}
+
+/* Capítulo 5: entradas como tickets con muescas y línea de corte. */
+.ticket {
+  --notch: 76%;
+  color: var(--swp-maroon); background: var(--swp-cream); border-radius: 18px; text-align: center;
+  mask: radial-gradient(circle 14px at 0 var(--notch), #0000 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 14px at 100% var(--notch), #0000 97%, #000) right / 51% 100% no-repeat;
+  transition: rotate 0.4s var(--ease-out-expo), translate 0.4s var(--ease-out-expo);
+  filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.4));
+}
+.ticket:hover { rotate: -1.5deg; translate: 0 -6px; }
+.ticket.is-featured { color: #fff; background: linear-gradient(160deg, var(--swp-orange), var(--swp-red) 55%, #8f0a1f); }
+.ticket-stub { border-top: 2px dashed currentColor; border-top-color: color-mix(in srgb, currentColor 35%, transparent); }
+.ticket .ticket-cta { color: var(--swp-cream); }
+.ticket.is-featured .ticket-cta { color: var(--swp-red); }
+
+/* Cierre: el último portal. */
+.cta-portal {
+  border-radius: 4px; background: #fff;
+  box-shadow: 0 0 12px 4px #fff, 0 0 60px 16px rgb(255 190 210 / 0.75), 0 0 160px 40px rgb(253 3 49 / 0.45);
+  animation: gate-flicker 6s infinite;
+}
+
+/* Firma del desarrollador: el foco sigue al cursor; el nombre se rellena de color bajo el foco y sus letras saltan. */
+.dev-credit {
+  --mx: 50%; --my: 50%;
+  background: radial-gradient(600px circle at var(--mx) var(--my), rgb(253 3 49 / 0.22), transparent 60%), #0d0204;
+}
+.dev-credit::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.35;
+  background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask: radial-gradient(400px circle at var(--mx) var(--my), #000, transparent 70%);
+}
+.dev-name-letters { display: inline-flex; }
+.dev-name-letters > span {
+  display: inline-block;
+  color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.55);
+  background: radial-gradient(300px circle at var(--mx) var(--my), var(--swp-cream), var(--swp-red) 45%, transparent 75%) fixed;
+  background-clip: text; -webkit-background-clip: text;
+  transition: translate 0.4s var(--ease-out-expo), -webkit-text-stroke-color 0.3s;
+}
+.dev-name-letters > span:hover { translate: 0 -0.12em; -webkit-text-stroke-color: #fff; }
+.dev-credit:hover .dev-name-letters > span { animation: dev-wave 1.6s var(--ease-out-expo) calc(var(--i) * 45ms) 1; }
+@keyframes dev-wave { 30% { translate: 0 -0.1em; } }
+.dev-btn { transition: translate 0.25s var(--ease-out-expo), background-color 0.2s, color 0.2s, box-shadow 0.3s; }
+.dev-btn:hover { box-shadow: 0 0 0 1px var(--swp-cream), 0 12px 40px -10px rgb(253 3 49 / 0.9); }
+@media (pointer: coarse) { .dev-name-letters > span { color: var(--swp-cream); -webkit-text-stroke: 0; background: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .day-portal, .return-slit, .cta-portal, .dev-credit:hover .dev-name-letters > span { animation: none; }
 }
