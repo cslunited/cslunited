@@ -8,6 +8,8 @@ import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
 import { BackgroundVideos, type Clip, REEL, VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
+const DEV_CONTACT = "https://github.com/HaroldATdev";
+
 // Inicio de la SWP 2027 (hora de Lima). Con null se muestra "Fecha por anunciar".
 const EVENT_DATE: string | null = "2027-07-28T00:00:00-05:00";
 const INSTAGRAM = "https://www.instagram.com/csl.united/";
@@ -554,6 +556,21 @@ export function Landing() {
           </div>
         </div>
       </footer>
+      <section aria-label="Créditos del sitio" className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center">
+          <p className="text-white/60">
+            Web diseñada y desarrollada por <span className="font-extrabold text-white">HaroldATdev</span>
+          </p>
+          <a
+            href={DEV_CONTACT}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#eecf8f]/50 px-5 py-2 font-bold text-[#eecf8f] transition-colors hover:bg-[#eecf8f] hover:text-[#3b0a12]"
+          >
+            ¿Quieres una web para tu evento? Escríbeme <ArrowUpRight aria-hidden className="size-4" />
+          </a>
+        </div>
+      </section>
       <VideoDialog reel={HERO_CLIPS} />
     </main>
   );
