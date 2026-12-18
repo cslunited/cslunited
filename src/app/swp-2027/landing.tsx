@@ -8,7 +8,8 @@ import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
 import { BackgroundVideos, type Clip, REEL, VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
-const DEV_CONTACT = "https://github.com/HaroldATdev";
+const DEV_IG = "https://www.instagram.com/tefoh__/";
+const DEV_MAIL = "haroldalvaradotineo@gmail.com";
 
 // Inicio de la SWP 2027 (hora de Lima). Con null se muestra "Fecha por anunciar".
 const EVENT_DATE: string | null = "2027-07-28T00:00:00-05:00";
@@ -561,14 +562,23 @@ export function Landing() {
           <p className="text-white/60">
             Web diseñada y desarrollada por <span className="font-extrabold text-white">HaroldATdev</span>
           </p>
-          <a
-            href={DEV_CONTACT}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-[#eecf8f]/50 px-5 py-2 font-bold text-[#eecf8f] transition-colors hover:bg-[#eecf8f] hover:text-[#3b0a12]"
-          >
-            ¿Quieres una web para tu evento? Escríbeme <ArrowUpRight aria-hidden className="size-4" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-white/60">¿Quieres una web para tu evento?</span>
+            <a
+              href={DEV_IG}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#eecf8f]/50 px-5 py-2 font-bold text-[#eecf8f] transition-colors hover:bg-[#eecf8f] hover:text-[#3b0a12]"
+            >
+              IG · @tefoh__ <ArrowUpRight aria-hidden className="size-4" />
+            </a>
+            <a
+              href={`mailto:${DEV_MAIL}`}
+              className="inline-flex items-center gap-2 rounded-full border border-[#eecf8f]/50 px-5 py-2 font-bold text-[#eecf8f] transition-colors hover:bg-[#eecf8f] hover:text-[#3b0a12]"
+            >
+              {DEV_MAIL}
+            </a>
+          </div>
         </div>
       </section>
       <VideoDialog reel={HERO_CLIPS} />

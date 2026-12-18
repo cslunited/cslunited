@@ -99,7 +99,7 @@ export function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string
           Sigue la historia · @csl.united
         </a>
         <a
-          href="https://github.com/HaroldATdev"
+          href="https://www.instagram.com/tefoh__/"
           target="_blank"
           rel="noopener noreferrer"
           className="text-[10px] tracking-[0.2em] text-white/40 hover:text-white/80"
