@@ -384,7 +384,17 @@ a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shado
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 .portal-hero { --pl: 45.4; --pt: 35.8; --pw: 8.7; --ph: 22.1; --ratio: 1.7778; }
 @media (orientation: portrait) { .portal-hero { --pl: 42.1; --pt: 38.8; --pw: 16; --ph: 15.4; --ratio: 0.5581; } }
-.hero-stage { container-type: size; }
+.hero-stage {
+  container-type: size;
+  /* Rectángulo del portal central en la pantalla (la escena cubre como object-fit: cover). */
+  --W: max(100cqw, calc(100cqh * var(--ratio)));
+  --H: calc(var(--W) / var(--ratio));
+  --l: calc(50cqw - var(--W) / 2 + var(--W) * var(--pl) / 100);
+  --t: calc(50cqh - var(--H) / 2 + var(--H) * var(--pt) / 100);
+  --r: calc(100cqw - var(--l) - var(--W) * var(--pw) / 100);
+  --b: calc(100cqh - var(--t) - var(--H) * var(--ph) / 100);
+  --k: calc(1 - var(--p));
+}
 .hero-scene {
   position: absolute;
   left: 50%;
@@ -397,19 +407,25 @@ a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shado
 .hero-window {
   position: absolute;
   inset: 0;
-  --W: max(100cqw, calc(100cqh * var(--ratio)));
-  --H: calc(var(--W) / var(--ratio));
-  --l: calc(50cqw - var(--W) / 2 + var(--W) * var(--pl) / 100);
-  --t: calc(50cqh - var(--H) / 2 + var(--H) * var(--pt) / 100);
-  --r: calc(100cqw - var(--l) - var(--W) * var(--pw) / 100);
-  --b: calc(100cqh - var(--t) - var(--H) * var(--ph) / 100);
-  --k: calc(1 - var(--p));
   clip-path: inset(calc(var(--t) * var(--k)) calc(var(--r) * var(--k)) calc(var(--b) * var(--k)) calc(var(--l) * var(--k)));
   background: #fff;
 }
 /* El portal sigue siendo luz: el vídeo se ve lavado de blanco y se aclara al cruzarlo. */
 .hero-window::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: calc(0.22 * var(--k)); mix-blend-mode: screen; pointer-events: none; }
 .hero-window .bg-videos { filter: saturate(calc(0.7 + 0.3 * var(--p))) brightness(calc(1.15 - 0.15 * var(--p))); }
+/* Borde de luz del portal mientras se abre: sigue al recorte del vídeo y se apaga al llenar la pantalla. */
+.hero-rim {
+  position: absolute;
+  pointer-events: none;
+  top: calc(var(--t) * var(--k));
+  right: calc(var(--r) * var(--k));
+  bottom: calc(var(--b) * var(--k));
+  left: calc(var(--l) * var(--k));
+  border-radius: calc(6px * var(--k));
+  box-shadow: inset 0 0 calc(8px + 30px * var(--p)) calc(2px + 10px * var(--p)) #fff, inset 0 0 90px 20px rgb(255 190 210 / 0.55),
+    0 0 8px 3px #fff, 0 0 50px 16px rgb(255 190 210 / 0.8), 0 0 140px 40px rgb(253 3 49 / 0.45);
+  opacity: calc(min(1, var(--p) * 10) * min(1, var(--k) * 2.5));
+}
 .hero-arrival { opacity: 0; }
 .hero-hint { animation: rise 700ms var(--ease-out-expo) both; animation-delay: calc(var(--intro) + 1.4s); }
 
@@ -534,3 +550,5 @@ a.return-card:hover img { scale: 1.06; }
   .inverted:active { filter: none; }
 }
 .inverted { filter: invert(1); }
+.crowd-photo img { transition: scale 1.2s var(--ease-out-expo); }
+.crowd-photo:hover img { scale: 1.03; }

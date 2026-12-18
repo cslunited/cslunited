@@ -66,9 +66,12 @@ const judges: Judge[] = [
 
 const stats = [
   { icon: Users, value: "+1.3K", label: "Comunidad", text: "Bailarines y fans que siguen a CSL United en Instagram." },
-  { icon: Globe2, value: "6 países", label: "En el jurado", text: "Perú, Colombia, Argentina, Chile, Brasil y EE. UU. en las ediciones 2024 y 2025." },
+  { icon: Globe2, value: "12 países", label: "En la SWP 2025", text: "Llegaron a Lima a competir y juecear." },
   { icon: Trophy, value: "4", label: "Categorías", text: "Cutting Shapes / Shuffle 1vs1 y 2vs2, Open Style 1vs1 y Fem 1vs1." },
 ];
+
+// Países en la SWP 2025 (post de la quedada en @csl.united).
+const COUNTRIES_2025 = ["Perú", "Colombia", "Chile", "Argentina", "España", "Bolivia", "Brasil", "México", "Venezuela", "Ecuador", "EE. UU.", "Canadá"];
 
 const program = [
   { title: "Meet Up", text: "La quedada para compartir con la comunidad: bailar, cyphers y showcases." },
@@ -320,6 +323,7 @@ export function Landing() {
           <div className="hero-window">
             <BackgroundVideos clips={HERO_CLIPS} />
           </div>
+          <div aria-hidden className="hero-rim" />
 
           <div className="hero-copy absolute inset-x-0 top-0 flex flex-col items-center px-5 pt-[max(5.5rem,11svh)] text-center">
             <h1>
@@ -506,12 +510,32 @@ export function Landing() {
         </div>
       </Chapter>
 
-      {/* Historia y cifras sobre foto de la comunidad */}
-      <div className="relative isolate overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo */}
-        <img src="/sites/cslunited/comunidad.jpg" alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#140306_0%,rgb(20_3_6/0.82)_25%,rgb(20_3_6/0.82)_75%,#140306_100%)]" />
+      {/* Historia y cifras, con la foto de la quedada de la SWP 2025 */}
+      <div className="bg-[linear-gradient(180deg,#140306,#2a050c_50%,#140306)]">
         <Chapter n={6} title="Construyendo la escena">
+          <figure className="reveal mt-12">
+            <div className="crowd-photo overflow-hidden rounded-md">
+              {/* eslint-disable-next-line @next/next/no-img-element -- foto de la quedada */}
+              <img
+                src="/sites/cslunited/quedada-2025.jpg"
+                alt="Foto grupal de la quedada de la SWP 2025 en Lima, con banderas de Perú, España, Colombia y Ecuador"
+                width={1440}
+                height={931}
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover object-[50%_85%] sm:aspect-[1440/931]"
+              />
+            </div>
+            <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-3 text-sm text-white/60">
+              <span>
+                <span className="font-semibold text-white">SWP 2025: 12 países se juntaron en Lima.</span> Foto: @michaeeeel._
+              </span>
+            </figcaption>
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Países en la SWP 2025">
+              {COUNTRIES_2025.map((c) => (
+                <li key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/80">{c}</li>
+              ))}
+            </ul>
+          </figure>
           <ol className="mt-12 grid gap-8 sm:grid-cols-4">
             {history.map((h, i) => (
               <li key={h.year} className="reveal relative border-t-2 border-[#fd0331] pt-5" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
