@@ -20,7 +20,7 @@ type Warrior = { name: string | null; phrase: string | null; ig: string | null; 
 const RETURNING: Warrior[] = [
   { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 33.5, xm: 24, g: 70, gm: 66, h: 16 },
   { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-17", x: 66.4, xm: 76, g: 70, gm: 66, h: 16 },
-  { name: "Naydelin", phrase: "One Day", ig: null, photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 10 },
+  { name: "Naydelin", phrase: "One Day", ig: "naydemonss", photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 10 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 10 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 5 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 5 },
