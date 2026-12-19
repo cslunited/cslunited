@@ -292,7 +292,7 @@ html:has(.video-dialog[open]) { overflow: hidden; }
   left: 50%;
   width: max(100%, 177.78svh);
   height: max(100%, 56.25vw);
-  transform: translate(-50%, -50%) scale(1.2); /* recorta los bordes donde YouTube pone título y marca */
+  transform: translate(-50%, -50%) scale(1.35); /* recorta los bordes donde YouTube pone título y marca */
   border: 0;
   pointer-events: none;
   opacity: 0;

@@ -52,7 +52,7 @@ export function BackgroundVideos({
     const LEAD = 3; // segundos antes del final en que arranca (oculto) el siguiente corte
     const SHOW_AFTER = 1.5; // segundos de reproducción antes de mostrarlo
     const url = (c: Clip, autoplay: boolean) =>
-      `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=${autoplay ? 1 : 0}&mute=1&start=${c.start}&end=${c.end}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=${autoplay ? 1 : 0}&mute=1&start=${c.start}&end=${c.end}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     const clipOf = [clips[0], clips[1 % clips.length]];
     const players = [0, 1].map((n) => {
       const f = document.createElement("iframe");
@@ -74,6 +74,9 @@ export function BackgroundVideos({
       const f = players[n];
       f.style.zIndex = String(++z); // el que entra va encima del que sale
       f.setAttribute("data-ready", "");
+      // Subtítulos: algunos vídeos los fuerzan aunque cc_load_policy=0; se descarga el módulo.
+      send(f, "unloadModule", ["captions"]);
+      send(f, "unloadModule", ["cc"]);
       if (sound) send(f, "unMute");
       if (n !== active) {
         // Relevo: el anterior se calla ya, pero solo se oculta cuando el nuevo lo tapa del todo,
@@ -105,6 +108,8 @@ export function BackgroundVideos({
       if (n === active) {
         if (!shown && t !== undefined && t >= c.start + SHOW_AFTER) show(n);
         const ending = state === 0 || m.event === "onError" || (t !== undefined && t >= c.end - LEAD);
+        // Pausado o terminado, YouTube pinta su botón de play encima: se oculta hasta que entre el siguiente.
+        if (shown && (state === 0 || state === 2)) players[n].removeAttribute("data-ready");
         if (shown && ending && !starting) {
           starting = true;
           send(players[1 - active], "playVideo");
