@@ -349,8 +349,8 @@ a.gate-door { cursor: pointer; }
 a.gate-door .gate-light { transition: box-shadow 0.3s; }
 a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shadow: 0 0 8px 3px #fff, 0 0 40px 10px rgb(255 190 210 / 0.9), 0 0 110px 16px rgb(253 3 49 / 0.45); }
 /* Portal central de la escena (medido sobre escena.jpg). */
-.gate-center { position: absolute; left: 45.4%; top: 35.8%; width: 8.7%; height: 22.1%; z-index: 60; }
-@media (orientation: portrait) { .gate-center { left: 42.1%; top: 38.8%; width: 16%; height: 15.4%; } }
+.gate-center { position: absolute; left: 45.35%; top: 34.03%; width: 8.83%; height: 23.75%; z-index: 60; }
+@media (orientation: portrait) { .gate-center { left: 42.06%; top: 36.77%; width: 16.28%; height: 17.59%; } }
 .is-sealed.gate-center { animation: sealed 3s ease-in-out infinite; }
 @keyframes sealed { 50% { box-shadow: 0 0 60px 20px rgb(255 255 255 / 0.35); } }
 /* Cruzar el portal: la escena se acerca al portal central mientras todo se funde a blanco; el teaser aparece desde el blanco. */
@@ -382,8 +382,8 @@ a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shado
 /* ===== Landing: capítulos del reencuentro ===== */
 /* Portada: la escena del suspense; --p (0→1, con el scroll) abre el portal central hasta llenar la pantalla con las batallas. */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
-.portal-hero { --pl: 45.4; --pt: 35.8; --pw: 8.7; --ph: 22.1; --ratio: 1.7778; }
-@media (orientation: portrait) { .portal-hero { --pl: 42.1; --pt: 38.8; --pw: 16; --ph: 15.4; --ratio: 0.5581; } }
+.portal-hero { --pl: 45.35; --pt: 34.03; --pw: 8.83; --ph: 23.75; --ratio: 1.7778; } /* medido sobre escena-pc.jpg */
+@media (orientation: portrait) { .portal-hero { --pl: 42.06; --pt: 36.77; --pw: 16.28; --ph: 17.59; --ratio: 0.5581; } } /* escena-movil.jpg */
 .hero-stage {
   container-type: size;
   /* Rectángulo del portal central en la pantalla (la escena cubre como object-fit: cover). */
