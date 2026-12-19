@@ -1,7 +1,7 @@
 import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
 import { DevCredit } from "./dev-credit";
-import { PortalTrail } from "./portal-trail";
+import { LightTrail } from "./light-trail";
 import { Scramble } from "./scramble";
 import { Gate, RETURNING, SCENE_MOVIL, SCENE_PC, isPast, nowMs } from "./teaser";
 import { Ticker } from "./ticker";
@@ -76,8 +76,7 @@ const COUNTRIES_2025 = [
   ["pe", "Perú"], ["co", "Colombia"], ["cl", "Chile"], ["ar", "Argentina"], ["es", "España"], ["bo", "Bolivia"],
   ["br", "Brasil"], ["mx", "México"], ["ve", "Venezuela"], ["ec", "Ecuador"], ["us", "Estados Unidos"], ["ca", "Canadá"],
 ];
-// Fotos de la SWP 2025 para el rastro de portales de la portada.
-const TRAIL_PHOTOS = [1, 2, 3, 4, 5, 6, 7].map((n) => `/sites/cslunited/bailarines/${n}.jpg`);
+
 
 const program = [
   { title: "Meet Up", text: "La quedada para compartir con la comunidad: bailar, cyphers y showcases." },
@@ -94,14 +93,14 @@ const tickets = [
 
 const history = [
   { year: "2023", text: "Las previas de la SWP reúnen por primera vez a las comunidades del país." },
-  { year: "2024", text: "Primera edición con jurado internacional: Colombia, Argentina y Chile." },
-  { year: "2025", text: "Cuatro días, del 31 de julio al 3 de agosto: meet up en Larcomar, masterclasses en el Centro de Lima, rave en Barranco y torneo en Ojo Studio." },
+  { year: "2024", text: "Primera edición: tres días en Lima con comunidades y jurado de Colombia, Chile y Argentina." },
+  { year: "2025", text: "Cinco días, del 31 de julio al 4 de agosto: meet up en la Plaza La Bandera, rave en Miraflores, workshops y torneo en Ojo Studio Lab y masterclasses con profesores de España y Brasil. 12 países." },
   { year: "2027", text: "Volvemos. Más grande, en Lima." },
 ];
 
 const faqs = [
   { q: "¿Cuánto cuesta?", a: "Los precios de 2027 se anunciarán en Instagram. Como referencia, en 2025 el Battle Pass costó de S/ 140 a S/ 180 según el tramo de preventa, y había entradas sueltas desde S/ 25." },
-  { q: "¿Cuánto dura el evento?", a: "La edición 2025 duró cuatro días: meet up, masterclasses, rave y un día entero de torneo. Publicaremos el cronograma 2027 con las fechas." },
+  { q: "¿Cuánto dura el evento?", a: "La edición 2025 duró cinco días: meet up, rave, workshops, un día entero de torneo y masterclasses post evento. Publicaremos el cronograma 2027 con las fechas." },
   { q: "Vengo de otra ciudad o país, ¿dónde me quedo?", a: "Escríbenos por DM a @csl.united y te ayudamos a coordinar alojamiento y viaje con otros asistentes." },
   { q: "¿Cómo me inscribo?", a: "Las inscripciones se abrirán por nuestras redes. Síguenos en Instagram para enterarte primero." },
 ];
@@ -280,6 +279,15 @@ export function Landing() {
   ];
   return (
     <main className="overflow-x-clip">
+      {/* Flamas blancas de los bordes del portal: ruido animado que deforma el contorno de luz. */}
+      <svg aria-hidden className="absolute size-0">
+        <filter id="portal-flame" x="-25%" y="-25%" width="150%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.07" numOctaves="2" seed="7" result="noise">
+            <animate attributeName="baseFrequency" dur="5s" values="0.018 0.07;0.026 0.09;0.018 0.07" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       {/* Intro: la fecha gigante sobre negro deja ver la portada a través de las cifras;
           luego se amplía y se abre a la portada. Solo CSS: también funciona sin JS y no deja hacer scroll mientras dura. */}
       <div aria-hidden className="landing-flash" />
@@ -329,7 +337,7 @@ export function Landing() {
             <BackgroundVideos clips={HERO_CLIPS} />
           </div>
           <div aria-hidden className="hero-rim" />
-          <PortalTrail images={TRAIL_PHOTOS} />
+          <LightTrail />
 
           <div className="hero-copy absolute inset-x-0 top-0 flex flex-col items-center px-5 pt-[max(5.5rem,11svh)] text-center">
             <h1>
