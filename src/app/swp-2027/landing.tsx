@@ -1,6 +1,7 @@
 import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
 import { DevCredit } from "./dev-credit";
+import { PortalTrail } from "./portal-trail";
 import { Scramble } from "./scramble";
 import { Gate, RETURNING, SCENE_MOVIL, SCENE_PC, isPast, nowMs } from "./teaser";
 import { Ticker } from "./ticker";
@@ -70,8 +71,13 @@ const stats = [
   { icon: Trophy, value: "4", label: "Categorías", text: "Cutting Shapes / Shuffle 1vs1 y 2vs2, Open Style 1vs1 y Fem 1vs1." },
 ];
 
-// Países en la SWP 2025 (post de la quedada en @csl.united).
-const COUNTRIES_2025 = ["Perú", "Colombia", "Chile", "Argentina", "España", "Bolivia", "Brasil", "México", "Venezuela", "Ecuador", "EE. UU.", "Canadá"];
+// Países en la SWP 2025 (post de la quedada en @csl.united). Banderas en /banderas/<código>.png (flagcdn).
+const COUNTRIES_2025 = [
+  ["pe", "Perú"], ["co", "Colombia"], ["cl", "Chile"], ["ar", "Argentina"], ["es", "España"], ["bo", "Bolivia"],
+  ["br", "Brasil"], ["mx", "México"], ["ve", "Venezuela"], ["ec", "Ecuador"], ["us", "Estados Unidos"], ["ca", "Canadá"],
+];
+// Fotos de la SWP 2025 para el rastro de portales de la portada.
+const TRAIL_PHOTOS = [1, 2, 3, 4, 5, 6, 7].map((n) => `/sites/cslunited/bailarines/${n}.jpg`);
 
 const program = [
   { title: "Meet Up", text: "La quedada para compartir con la comunidad: bailar, cyphers y showcases." },
@@ -232,15 +238,14 @@ function Chapter({
 
 /** Portal de la galería: abierto, la foto de su historia, su frase y su IG; cerrado, una rendija con la fecha en que se abre. */
 function ReturnCard({ w, open, day }: { w: (typeof RETURNING)[number]; open: boolean; day: number }) {
-  const date = w.date.slice(8, 10) + "." + w.date.slice(5, 7);
   if (!open || !w.photo) {
     return (
       <div className="return-card is-sealed">
         <span aria-hidden className="return-slit" />
         <p className="absolute inset-x-0 bottom-3 text-center text-[10px] font-bold uppercase tracking-[0.3em] text-white/50">
-          Se abre el {date}
+          Por revelar
         </p>
-        <span className="sr-only">Portal {day}: se abre el {date}</span>
+        <span className="sr-only">Portal {day}: por revelar</span>
       </div>
     );
   }
@@ -324,6 +329,7 @@ export function Landing() {
             <BackgroundVideos clips={HERO_CLIPS} />
           </div>
           <div aria-hidden className="hero-rim" />
+          <PortalTrail images={TRAIL_PHOTOS} />
 
           <div className="hero-copy absolute inset-x-0 top-0 flex flex-col items-center px-5 pt-[max(5.5rem,11svh)] text-center">
             <h1>
@@ -414,7 +420,7 @@ export function Landing() {
 
       <Chapter n={2} id="volvieron" title="Los que volvieron">
         <p className="reveal mt-4 max-w-prose text-white/75">
-          Diez de la comunidad cruzaron el portal, uno por día, hasta el reencuentro. Toca un portal para ver su Instagram.
+          Diez de la comunidad cruzaron el portal para el reencuentro. Toca un portal para ver su Instagram.
         </p>
         <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {RETURNING.map((w, i) => (
@@ -510,32 +516,20 @@ export function Landing() {
         </div>
       </Chapter>
 
-      {/* Historia y cifras, con la foto de la quedada de la SWP 2025 */}
-      <div className="bg-[linear-gradient(180deg,#140306,#2a050c_50%,#140306)]">
+      {/* Historia y cifras sobre la foto de la quedada de la SWP 2025 */}
+      <div className="relative isolate overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo */}
+        <img src="/sites/cslunited/quedada-2025.jpg" alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover object-[50%_80%]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#140306_0%,rgb(20_3_6/0.8)_22%,rgb(20_3_6/0.78)_78%,#140306_100%)]" />
         <Chapter n={6} title="Construyendo la escena">
-          <figure className="reveal mt-12">
-            <div className="crowd-photo overflow-hidden rounded-md">
-              {/* eslint-disable-next-line @next/next/no-img-element -- foto de la quedada */}
-              <img
-                src="/sites/cslunited/quedada-2025.jpg"
-                alt="Foto grupal de la quedada de la SWP 2025 en Lima, con banderas de Perú, España, Colombia y Ecuador"
-                width={1440}
-                height={931}
-                loading="lazy"
-                className="aspect-[4/3] w-full object-cover object-[50%_85%] sm:aspect-[1440/931]"
-              />
-            </div>
-            <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-3 text-sm text-white/60">
-              <span>
-                <span className="font-semibold text-white">SWP 2025: 12 países se juntaron en Lima.</span> Foto: @michaeeeel._
-              </span>
-            </figcaption>
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Países en la SWP 2025">
-              {COUNTRIES_2025.map((c) => (
-                <li key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-white/80">{c}</li>
-              ))}
-            </ul>
-          </figure>
+          <ul className="reveal mt-8 flex flex-wrap gap-3" aria-label="Países que llegaron a la SWP 2025">
+            {COUNTRIES_2025.map(([code, name], i) => (
+              <li key={code} className="flag" style={{ "--i": i } as React.CSSProperties}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- bandera pequeña */}
+                <img src={`/sites/cslunited/banderas/${code}.png`} alt={name} title={name} width={40} height={27} loading="lazy" className="h-7 w-auto rounded-[3px]" />
+              </li>
+            ))}
+          </ul>
           <ol className="mt-12 grid gap-8 sm:grid-cols-4">
             {history.map((h, i) => (
               <li key={h.year} className="reveal relative border-t-2 border-[#fd0331] pt-5" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
@@ -571,7 +565,7 @@ export function Landing() {
       {/* Cierre: un último portal */}
       <section className="relative isolate overflow-hidden px-5 py-28 text-center">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_55%,rgb(255_180_200/0.35)_0%,#8f0a1f_30%,#140306_70%)]" />
-        <div className="cta-portal reveal mx-auto grid aspect-[0.62] w-[min(20rem,70vw)] place-items-center px-6">
+        <div className="cta-portal portal-aura reveal mx-auto grid aspect-[0.62] w-[min(20rem,70vw)] place-items-center px-6">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#8f0a1f]">28.07.27 · Lima</p>
             <p className={`${display} mt-3 text-4xl leading-[0.9] text-[#3b0a12] sm:text-5xl`}>Cruza el portal</p>
