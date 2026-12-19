@@ -591,3 +591,6 @@ a.return-card:hover img { scale: 1.06; }
 @keyframes incognito-bounce { from { translate: 0 0; } to { translate: 0 2.5%; scale: 1.02 0.98; } }
 @keyframes incognito-nod { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; translate: 0 3%; } }
 @keyframes incognito-q { 0%, 70%, 80% { opacity: 1; } 75%, 85% { opacity: 0.2; } }
+/* La foto de respaldo de la portada se apaga en cuanto se ve un vídeo, para no superponerse. */
+.hero-poster { transition: opacity 0.6s; }
+.hero-poster:has(~ .bg-videos iframe[data-ready]) { opacity: 0; }

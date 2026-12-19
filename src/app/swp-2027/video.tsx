@@ -119,17 +119,23 @@ export function BackgroundVideos({
       }
     };
 
+    // Si un bloqueador (p. ej. el de Opera) corta los mensajes de YouTube, el vídeo nunca avisaría que arrancó:
+    // tras unos segundos con el iframe cargado se muestra igual.
+    const append = () => {
+      box.append(...players);
+      players[0].addEventListener("load", () => timers.push(window.setTimeout(() => !shown && show(0), 5000)), { once: true });
+    };
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        box.append(...players);
+        append();
       },
       { rootMargin: "100% 0px" },
     );
     window.addEventListener("message", onMessage);
     if (lazy) io.observe(box);
-    else box.append(...players);
+    else append();
     return () => {
       io.disconnect();
       window.removeEventListener("message", onMessage);

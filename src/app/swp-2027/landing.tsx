@@ -306,6 +306,9 @@ export function Landing() {
         {/* Cintas de luz de los pósters */}
         <div aria-hidden className="absolute -left-1/4 top-[18%] -z-10 h-40 w-[150%] -rotate-12 rounded-full bg-[#ffb347]/40 blur-3xl" />
         <div aria-hidden className="absolute -left-1/4 bottom-[14%] -z-10 h-28 w-[150%] rotate-6 rounded-full bg-[#ff4159]/45 blur-3xl" />
+        {/* Foto de respaldo: se ve si el vídeo no carga (bloqueadores, ahorro de datos, reducir movimiento). */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo */}
+        <img src="/sites/cslunited/portada.jpg" alt="" className="hero-poster absolute inset-0 -z-20 size-full object-cover object-[50%_30%] opacity-60 mix-blend-luminosity" />
         <BackgroundVideos clips={HERO_CLIPS} className="-z-20 opacity-60 mix-blend-luminosity" />
         <ImageTrail images={TRAIL_PHOTOS} gap={70} />
 
