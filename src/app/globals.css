@@ -567,3 +567,14 @@ a.return-card:hover img { scale: 1.06; }
 .flag:hover { translate: 0 -4px; }
 .flag img { box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.7); }
 @media (prefers-reduced-motion: reduce) { .hero-rim::before, .portal-aura::before { animation: none; } }
+/* v3: eslogan gigante con líneas verticales que caen como en los pósters. */
+.future-mark p { position: relative; }
+.future-mark p::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 22px, rgb(20 3 6 / 0.85) 22px 24px);
+  mask: linear-gradient(180deg, transparent 35%, #000 100%);
+}
+/* v3: tarjetas de categorías; la foto toma color y se acerca al pasar. */
+.cat-card img { filter: grayscale(1) sepia(0.4) hue-rotate(-30deg) saturate(2) brightness(0.8); transition: filter 0.5s, scale 0.8s var(--ease-out-expo); }
+.cat-card:hover img { filter: none; scale: 1.06; }
+.cat-card { box-shadow: inset 0 0 0 1px rgb(238 207 143 / 0.15); }

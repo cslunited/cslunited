@@ -1,8 +1,8 @@
 import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "../countdown";
-import { CursorLens } from "./cursor-lens";
-import { DistortImage } from "./distort-image";
-import { ImageTrail } from "./image-trail";
+import { CursorLens } from "../cursor-lens";
+import { DistortImage } from "../distort-image";
+import { ImageTrail } from "../image-trail";
 import { Scramble } from "../scramble";
 import { Ticker } from "../ticker";
 import { VenueMap } from "../venue-map";

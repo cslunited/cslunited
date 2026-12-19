@@ -1,9 +1,10 @@
 import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
+import { CursorLens } from "./cursor-lens";
 import { DevCredit } from "./dev-credit";
-import { LightTrail } from "./light-trail";
+import { DistortImage } from "./distort-image";
+import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
-import { Gate, RETURNING, SCENE_MOVIL, SCENE_PC, isPast, nowMs } from "./teaser";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
 import { BackgroundVideos, type Clip, REEL, VideoButton, VideoDialog, YouTubeFacade } from "./video";
@@ -55,14 +56,27 @@ const lit = "[text-shadow:0_4px_28px_rgb(253_3_49/0.45)]";
 // Sede: cámbiala cuando se confirme; el mapa del pie usa `query`.
 const VENUE = { name: "Lima, Perú · Sede por anunciar", lng: -77.0428, lat: -12.0464 };
 
+// Fotos de la SWP 2025 (Instagram @csl.united), recortadas a 400x556.
+const DANCER_PHOTOS = [
+  "Bailarín en la rave de la SWP 2025",
+  "Bailarina en la pista de la SWP 2025",
+  "Campeón de Open Style con su cuadro",
+  "Batalla en el torneo de la SWP 2025",
+  "Bailarín posando en el set de fotos",
+  "Competidor de espaldas antes de su ronda",
+  "Campeones de Shuffle 2vs2",
+].map((alt, i) => ({ src: `/sites/cslunited/bailarines/${i + 1}.jpg`, alt }));
+
+// Rastro del cursor en la portada: las fotos de bailarines y 33 más de la SWP 2024-2025 (Drive y IG de CSL), a 320x427.
+const TRAIL_PHOTOS = [...DANCER_PHOTOS.map((p) => p.src), ...Array.from({ length: 33 }, (_, i) => `/sites/cslunited/rastro/${i + 1}.jpg`)];
+
 // Rellena name/country/photo cuando se revele cada juez.
-// Un juez por categoría; `text` describe la categoría bajo su póster.
-type Judge = { category: string; text: string; name: string | null; country: string | null; photo: string | null };
+type Judge = { category: string; name: string | null; country: string | null; photo: string | null };
 const judges: Judge[] = [
-  { category: "CS / Shuffle 1vs1", text: "Velocidad, control y creatividad, uno contra uno.", name: null, country: null, photo: null },
-  { category: "CS / Shuffle 2vs2", text: "Coordinación y química de equipo, frente a frente.", name: null, country: null, photo: null },
-  { category: "Open Style 1vs1", text: "Cualquier estilo, una sola pista. Gana quien mejor se adueñe de la música.", name: null, country: null, photo: null },
-  { category: "Fem 1vs1", text: "La categoría femenina: batallas uno contra uno entre bailarinas.", name: null, country: null, photo: null },
+  { category: "CS / Shuffle 1vs1", name: null, country: null, photo: null },
+  { category: "CS / Shuffle 2vs2", name: null, country: null, photo: null },
+  { category: "Open Style 1vs1", name: null, country: null, photo: null },
+  { category: "Fem 1vs1", name: null, country: null, photo: null },
 ];
 
 const stats = [
@@ -77,12 +91,18 @@ const COUNTRIES_2025 = [
   ["br", "Brasil"], ["mx", "México"], ["ve", "Venezuela"], ["ec", "Ecuador"], ["us", "Estados Unidos"], ["ca", "Canadá"],
 ];
 
-
 const program = [
   { title: "Meet Up", text: "La quedada para compartir con la comunidad: bailar, cyphers y showcases." },
   { title: "Masterclasses", text: "Clases con los jueces invitados para aprender del estilo y de la cultura. Cupos de 30 alumnos por clase." },
   { title: "Rave", text: "La noche para vivir la cultura raver de la que nacen el Shuffle y el Cutting Shapes." },
   { title: "Torneo", text: "Un día entero de batallas, de la mañana a la noche, con jueces nacionales e internacionales." },
+];
+
+const categories = [
+  { name: "Cutting Shapes / Shuffle 1vs1", text: "Velocidad, control y creatividad, uno contra uno." },
+  { name: "Cutting Shapes / Shuffle 2vs2", text: "Coordinación y química de equipo, frente a frente." },
+  { name: "Open Style 1vs1", text: "Cualquier estilo, una sola pista. Gana quien mejor se adueñe de la música." },
+  { name: "Fem 1vs1", text: "La categoría femenina: batallas uno contra uno entre bailarinas." },
 ];
 
 const tickets = [
@@ -132,7 +152,7 @@ function CtaButton({ href, children, solid = false }: { href: string; children: 
 }
 
 /** Póster de juez al estilo SWP 2025: cinta crema arriba y nombre gigante detrás. */
-function JudgePoster({ category, name, country, photo }: Omit<Judge, "text">) {
+function JudgePoster({ category, name, country, photo }: Judge) {
   const shown = name ?? "Por anunciar";
   return (
     <article className="grain relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffb347_0%,#fd0331_45%,#8f0a1f_100%)] shadow-[0_24px_50px_-24px_rgb(253_3_49/0.7)]">
@@ -200,95 +220,13 @@ function FaqList({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-
-/**
- * Capítulo de la historia del reencuentro. La frase es la de la historia de IG del mismo número
- * (capítulo 1 = primera persona que cruzó el portal), así se llenan solas a medida que llegan.
- */
-function Chapter({
-  n,
-  title,
-  id,
-  className = "",
-  center = false,
-  children,
-}: {
-  n: number;
-  title: string;
-  id?: string;
-  className?: string;
-  center?: boolean;
-  children: React.ReactNode;
-}) {
-  const phrase = RETURNING[n - 1]?.phrase;
-  return (
-    <section id={id} className={`mx-auto max-w-6xl px-5 py-24 ${className}`}>
-      <header className={`reveal ${center ? "text-center" : ""}`}>
-        <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#fd8a31]">
-          Capítulo {String(n).padStart(2, "0")}
-        </p>
-        {phrase && <p className="mt-3 text-lg font-medium italic text-white/70 sm:text-xl">“{phrase}”</p>}
-        <Title className="mt-2">{title}</Title>
-      </header>
-      {children}
-    </section>
-  );
-}
-
-/** Portal de la galería: abierto, la foto de su historia, su frase y su IG; cerrado, una rendija con la fecha en que se abre. */
-function ReturnCard({ w, open, day }: { w: (typeof RETURNING)[number]; open: boolean; day: number }) {
-  if (!open || !w.photo) {
-    return (
-      <div className="return-card is-sealed">
-        <span aria-hidden className="return-slit" />
-        <p className="absolute inset-x-0 bottom-3 text-center text-[10px] font-bold uppercase tracking-[0.3em] text-white/50">
-          Por revelar
-        </p>
-        <span className="sr-only">Portal {day}: por revelar</span>
-      </div>
-    );
-  }
-  const body = (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- recorte de la historia */}
-      <img src={w.photo} alt="" loading="lazy" className="size-full object-cover" />
-      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-3 pt-10 pb-3 text-left">
-        {w.phrase && <span className="block text-sm font-medium italic leading-tight">“{w.phrase}”</span>}
-        {w.ig && <span className="mt-1 block text-[11px] font-bold tracking-wider text-[#eecf8f]">@{w.ig}</span>}
-      </span>
-    </>
-  );
-  return w.ig ? (
-    <a href={`https://www.instagram.com/${w.ig}/`} target="_blank" rel="noopener noreferrer" aria-label={`Portal ${day}: @${w.ig} en Instagram`} className="return-card">
-      {body}
-    </a>
-  ) : (
-    <div className="return-card">{body}</div>
-  );
-}
-
 /** Landing completa de la SWP 2027 (pública desde el lanzamiento; antes, solo en /swp-2027/preview). */
 export function Landing() {
-  const t = nowMs();
-  const nav = [
-    ["#evento", "El evento"],
-    ["#volvieron", "Los que volvieron"],
-    ["#jueces", "Jueces"],
-    ["#videos", "Videos"],
-    ["#faq", "FAQ"],
-  ];
   return (
     <main className="overflow-x-clip">
-      {/* Flamas blancas de los bordes del portal: ruido animado que deforma el contorno de luz. */}
-      <svg aria-hidden className="absolute size-0">
-        <filter id="portal-flame" x="-25%" y="-25%" width="150%" height="150%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.07" numOctaves="2" seed="7" result="noise">
-            <animate attributeName="baseFrequency" dur="5s" values="0.018 0.07;0.026 0.09;0.018 0.07" repeatCount="indefinite" />
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      {/* Intro: la fecha gigante sobre negro deja ver la portada a través de las cifras;
+      <CursorLens />
+
+      {/* Intro: la fecha gigante sobre negro deja ver la portada (vídeo de batallas) a través de las cifras;
           luego se amplía y se abre a la portada. Solo CSS: también funciona sin JS y no deja hacer scroll mientras dura. */}
       <div aria-hidden className="landing-flash" />
       <div aria-hidden className="date-intro fixed inset-0 z-[100] grid place-items-center bg-black mix-blend-multiply">
@@ -297,7 +235,7 @@ export function Landing() {
       <p aria-hidden className="date-intro-caption fixed inset-x-0 bottom-[14svh] z-[101] text-center text-xs font-bold uppercase tracking-[0.35em] text-[#eecf8f] sm:text-sm">
         Shuffle Warriors Perú · Lima
       </p>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/70 backdrop-blur">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
           <a href="#inicio" className={`${display} flex items-center gap-2 text-xl`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- logo PNG pequeño */}
@@ -305,7 +243,13 @@ export function Landing() {
             CSL <span className="text-[#fd0331]">United</span>
           </a>
           <div className="hidden gap-7 text-sm font-medium md:flex">
-            {nav.map(([href, label]) => (
+            {[
+              ["#evento", "El evento"],
+              ["#categorias", "Categorías"],
+              ["#videos", "Videos"],
+              ["#jueces", "Jueces"],
+              ["#faq", "FAQ"],
+            ].map(([href, label]) => (
               <a key={href} href={href} className="text-white/80 transition-colors hover:text-[#eecf8f]">
                 {label}
               </a>
@@ -320,151 +264,150 @@ export function Landing() {
         </nav>
       </header>
 
-      {/* Portada: la escena del suspense. Dentro del portal central corren las batallas; al hacer scroll se cruza el portal
-          y el vídeo llena la pantalla. Sin soporte de animaciones por scroll, queda la escena con el vídeo en el portal. */}
-      <section id="inicio" className="portal-hero relative">
-        <div className="hero-stage sticky top-0 h-svh overflow-hidden bg-[#1a1626]">
-          <div className="hero-scene">
-            <picture>
-              <source media="(orientation: portrait)" srcSet={SCENE_MOVIL} />
-              <img src={SCENE_PC} alt="" fetchPriority="high" className="size-full" />
-            </picture>
-            {RETURNING.map((w) => (
-              <Gate key={w.date + w.x} w={w} open={isPast(w.date, t)} />
-            ))}
-          </div>
-          <div className="hero-window">
-            <BackgroundVideos clips={HERO_CLIPS} />
-          </div>
-          <div aria-hidden className="hero-rim" />
-          <LightTrail />
+      {/* Portada */}
+      <section
+        id="inicio"
+        className="grain relative isolate flex min-h-svh flex-col items-center justify-center gap-7 overflow-hidden px-5 pt-20 pb-16 text-center bg-[radial-gradient(ellipse_at_50%_40%,#ff8a3d_0%,#fd0331_28%,#8f0a1f_55%,#140306_85%)]"
+      >
+        {/* Cintas de luz de los pósters */}
+        <div aria-hidden className="absolute -left-1/4 top-[18%] -z-10 h-40 w-[150%] -rotate-12 rounded-full bg-[#ffb347]/40 blur-3xl" />
+        <div aria-hidden className="absolute -left-1/4 bottom-[14%] -z-10 h-28 w-[150%] rotate-6 rounded-full bg-[#ff4159]/45 blur-3xl" />
+        <BackgroundVideos clips={HERO_CLIPS} className="-z-20 opacity-60 mix-blend-luminosity" />
+        <ImageTrail images={TRAIL_PHOTOS} gap={70} />
 
-          <div className="hero-copy absolute inset-x-0 top-0 flex flex-col items-center px-5 pt-[max(5.5rem,11svh)] text-center">
-            <h1>
-              <span className="sr-only">Shuffle Warriors Perú 2027</span>
-              <span aria-hidden className="ignite flex items-center gap-3">
-                {/* Logo SWP 2025 hasta que llegue el de 2027. */}
-                {/* eslint-disable-next-line @next/next/no-img-element -- logo PNG con transparencia */}
-                <img
-                  src="/sites/cslunited/logos/swp-2025-blanco.png"
-                  alt=""
-                  width={1000}
-                  height={694}
-                  className="w-[clamp(8rem,17vw,14rem)] drop-shadow-[0_6px_30px_rgb(253_3_49/0.6)]"
-                />
-                <span className={`${display} text-[clamp(2.4rem,6vw,5rem)] leading-none text-white ${lit}`}>2027</span>
-              </span>
-            </h1>
-            <p className="rise mt-3 max-w-md text-sm font-semibold text-white/90 [text-shadow:0_2px_14px_rgb(0_0_0/0.7)] sm:text-base" style={{ "--d": "700ms" } as React.CSSProperties}>
-              El reencuentro de la comunidad de Cutting Shapes y Shuffle. Lima, Perú.
-            </p>
-          </div>
-          <div className="hero-copy absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 px-5 pb-[max(1.5rem,5svh)]">
-            <div className="rise" style={{ "--d": "850ms" } as React.CSSProperties}>
-              <Countdown target={EVENT_DATE} />
-            </div>
-            <div className="rise flex flex-wrap justify-center gap-3" style={{ "--d": "1000ms" } as React.CSSProperties}>
-              <CtaButton href={TICKETS_URL} solid>Reservar entrada</CtaButton>
-              <VideoButton
-                id={REEL}
-                title="Lo mejor de la SWP 2025"
-                className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/40 bg-black/25 px-7 py-3 text-sm font-bold uppercase tracking-wider text-white backdrop-blur-sm transition-colors duration-200 hover:border-[#eecf8f] hover:text-[#eecf8f]"
-              >
-                <Play aria-hidden className="size-4 fill-current transition-transform duration-200 group-hover:scale-110" />
-                Revive la SWP 2025
-              </VideoButton>
-            </div>
-          </div>
-          <p aria-hidden className="hero-hint absolute inset-x-0 bottom-2 text-center text-[10px] font-bold uppercase tracking-[0.4em] text-white/60">
-            Cruza el portal ↓
-          </p>
-          <div className="hero-arrival pointer-events-none absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(20_3_6/0.75))] px-5 text-center">
-            <p className={`${display} ${lit} text-[clamp(2.6rem,9vw,7.5rem)] leading-[0.9]`}>
-              Bienvenidos
-              <br />
-              <span className="text-[#eecf8f]">de vuelta</span>
-            </p>
-          </div>
+        <h1 className="relative">
+          <span className="sr-only">Shuffle Warriors Perú 2027</span>
+          <span aria-hidden className={`${display} ignite block text-[clamp(4.5rem,19vw,10rem)] leading-[0.82] text-white`}>
+            {/* Logo SWP 2025 hasta que llegue el de 2027. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo PNG con transparencia */}
+            <img
+              src="/sites/cslunited/logos/swp-2025-blanco.png"
+              alt=""
+              width={1000}
+              height={694}
+              fetchPriority="high"
+              className="mx-auto mb-3 w-[clamp(15rem,62vw,25rem)] drop-shadow-[0_6px_30px_rgb(253_3_49/0.6)]"
+            />
+            2027
+          </span>
+          <span aria-hidden className="streak pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/80 to-transparent mix-blend-overlay" />
+        </h1>
+        <p className="rise max-w-md text-base font-semibold text-white [text-shadow:0_2px_14px_rgb(20_3_6/0.85)] sm:text-lg" style={{ "--d": "700ms" } as React.CSSProperties}>
+          <span className={`${display} block text-2xl tracking-[0.12em] text-[#eecf8f] sm:text-3xl`}>Welcome to the future</span>
+          <span className="mt-2 block">Shuffle Warriors Perú · Lima. El torneo de Cutting Shapes y Shuffle de CSL United.</span>
+        </p>
+        <div className="rise" style={{ "--d": "850ms" } as React.CSSProperties}>
+          <Countdown target={EVENT_DATE} />
+        </div>
+        <div className="rise flex flex-wrap justify-center gap-3" style={{ "--d": "1000ms" } as React.CSSProperties}>
+          <CtaButton href={TICKETS_URL} solid>Reservar entrada</CtaButton>
+          <VideoButton
+            id={REEL}
+            title="Lo mejor de la SWP 2025"
+            className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/40 px-7 py-3 text-sm font-bold uppercase tracking-wider text-white transition-colors duration-200 hover:border-[#eecf8f] hover:text-[#eecf8f]"
+          >
+            <Play aria-hidden className="size-4 fill-current transition-transform duration-200 group-hover:scale-110" />
+            Revive la SWP 2025
+          </VideoButton>
         </div>
       </section>
 
       <Ticker />
 
-      <Chapter n={1} id="evento" title="La SWP">
-        <div className="mt-10 grid items-center gap-12 md:grid-cols-[1fr_1.1fr]">
-          <div className="reveal space-y-5">
-            <p className="max-w-prose text-white/80">
-              Shuffle Warriors Perú es el evento grande de CSL United, la comunidad de Cutting Shapes y Shuffle de Lima. Desde las
-              previas de 2023, cada edición reúne a bailarines de todo el país y de fuera.
-            </p>
-            <p className="max-w-prose text-white/80">
-              Este año cada uno siguió su camino, creció por su cuenta y cruzó el portal de vuelta. En 2027 nos reencontramos con jueces
-              invitados, los DJs de la comunidad y varios días de batallas, aprendizaje y pista llena.
-            </p>
-            <p className="font-semibold text-[#eecf8f]">Comunidad, respeto y ganas de bailar.</p>
-          </div>
-          <div className="grid grid-cols-6 grid-rows-[repeat(2,minmax(0,9rem))] gap-3 sm:grid-rows-[repeat(2,minmax(0,12rem))]">
-            {[
-              ["torneo.jpg", "Batalla durante el torneo de la SWP 2025", "col-span-4 row-span-2"],
-              ["campeones.jpg", "Campeones de la SWP 2025 con la bandera de Colombia", "col-span-2"],
-              ["podio.jpg", "Podio de la SWP 2025", "col-span-2"],
-            ].map(([file, alt, span]) => (
-              // eslint-disable-next-line @next/next/no-img-element -- fotos de la edición pasada
-              <img key={file} src={`/sites/cslunited/${file}`} alt={alt} loading="lazy" className={`photo-portal reveal size-full object-cover ${span}`} />
-            ))}
-          </div>
+      {/* Qué es */}
+      <section id="evento" className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-24 md:grid-cols-[1fr_1.1fr]">
+        <div className="space-y-5">
+          <Title>¿Qué es la SWP?</Title>
+          <p className="max-w-prose text-white/80">
+            Shuffle Warriors Perú es el evento grande de CSL United, la comunidad de Cutting Shapes y Shuffle de Lima. Desde las
+            previas de 2023, cada edición reúne a bailarines de todo el país y de fuera.
+          </p>
+          <p className="max-w-prose text-white/80">
+            En 2027 volvemos con jueces invitados, los DJs de la comunidad y varios días de batallas, aprendizaje y pista llena.
+          </p>
+          <p className="font-semibold text-[#eecf8f]">Comunidad, respeto y ganas de bailar.</p>
         </div>
-        <ol className="days mt-20 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          {program.map((p, i) => (
-            <li key={p.title} className="reveal relative pl-8 lg:pl-0 lg:pt-12" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-              <span aria-hidden className="day-portal" />
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/50">Día {i + 1} · fecha por anunciar</p>
-              <h3 className={`${display} mt-1 text-2xl text-[#fd8a31]`}>{p.title}</h3>
-              <p className="mt-2 text-sm text-white/75">{p.text}</p>
+        <div className="grid grid-cols-6 grid-rows-[repeat(2,minmax(0,9rem))] gap-3 sm:grid-rows-[repeat(2,minmax(0,12rem))]">
+          {[
+            ["torneo.jpg", "Batalla durante el torneo de la SWP 2025", "col-span-4 row-span-2"],
+            ["campeones.jpg", "Campeones de la SWP 2025 con la bandera de Colombia", "col-span-2"],
+            ["podio.jpg", "Podio de la SWP 2025", "col-span-2"],
+          ].map(([file, alt, span]) => (
+            <DistortImage key={file} src={`/sites/cslunited/${file}`} alt={alt} className={span} />
+          ))}
+        </div>
+      </section>
+
+      {/* Programa */}
+      <section className="mx-auto max-w-6xl px-5 pb-24">
+        <Title>Programa</Title>
+        <ol className="mt-10 grid border-t border-white/15 sm:grid-cols-2 lg:grid-cols-4">
+          {program.map((p) => (
+            <li key={p.title} className="border-b border-white/15 py-6 sm:pr-6 lg:border-b-0 lg:border-r lg:pl-6 lg:first:pl-0 lg:last:border-r-0">
+              <h3 className={`${display} text-2xl text-[#fd8a31]`}>{p.title}</h3>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[#eecf8f]">Fecha por anunciar</p>
+              <p className="mt-3 text-sm text-white/75">{p.text}</p>
             </li>
           ))}
         </ol>
-      </Chapter>
+      </section>
 
-      <Chapter n={2} id="volvieron" title="Los que volvieron">
-        <p className="reveal mt-4 max-w-prose text-white/75">
-          Diez de la comunidad cruzaron el portal para el reencuentro. Toca un portal para ver su Instagram.
-        </p>
-        <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {RETURNING.map((w, i) => (
-            <li key={w.date + w.x} className="reveal" style={{ "--d": `${(i % 5) * 70}ms` } as React.CSSProperties}>
-              <ReturnCard w={w} open={isPast(w.date, t)} day={i + 1} />
+      {/* Categorías */}
+      <section
+        id="categorias"
+        className="grain relative isolate overflow-hidden px-5 py-28 text-center bg-[radial-gradient(ellipse_at_center,#c8102e_0%,#5a0814_45%,#140306_80%)]"
+      >
+        <Title className="text-5xl sm:text-8xl">Nos vemos en la pista</Title>
+        {/* Tarjetas numeradas sobre fotos del torneo 2025 (idea de welldone.ikin-discipline.com). */}
+        <ul className="mx-auto mt-14 grid max-w-6xl gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((c, i) => (
+            <li key={c.name} className="cat-card group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl p-5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- fondo de la tarjeta */}
+              <img src={`/sites/cslunited/categorias/${i + 1}.jpg`} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" />
+              <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(20_3_6/0.2),rgb(20_3_6/0.92)_80%)]" />
+              <span aria-hidden className={`${display} absolute top-3 right-4 text-7xl leading-none text-transparent [-webkit-text-stroke:1.5px_#eecf8f]`}>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className={`${display} text-2xl leading-none text-white`}>{c.name}</h3>
+              <p className="mt-2 text-sm text-white/80">{c.text}</p>
             </li>
           ))}
         </ul>
-      </Chapter>
+      </section>
 
-      <div className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#8f0a1f_0%,#3b0a12_40%,transparent_75%)]">
-        <Chapter n={3} id="jueces" title="Nos vemos en la pista">
-          <p className="reveal mt-4 max-w-prose text-white/75">
-            Cuatro categorías y un jurado nacional e internacional. Revelamos a cada juez en nuestro Instagram.
-          </p>
-          <ul className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {judges.map(({ text, ...j }, i) => (
-              <li key={j.category} className="reveal" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-                <JudgePoster {...j} />
-                <p className="mt-4 text-sm text-white/75">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </Chapter>
-      </div>
+      {/* Bailarines: fotos invertidas; el cursor revela sus colores reales */}
+      <section aria-label="Bailarines de la comunidad" className="py-16">
+        <div className="flex gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:thin] [justify-content:safe_center]">
+          {DANCER_PHOTOS.map((photo) => (
+            // eslint-disable-next-line @next/next/no-img-element -- tamaño fijo, sin necesidad de optimización
+            <img
+              key={photo.src}
+              src={photo.src}
+              alt={photo.alt}
+              width={200}
+              height={278}
+              loading="lazy"
+              data-lens
+              className="inverted h-[278px] w-[200px] shrink-0 object-cover"
+            />
+          ))}
+        </div>
+      </section>
 
-      <Chapter n={4} id="videos" title="Revive la SWP 2025">
-        <a
-          href={YOUTUBE}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#eecf8f] hover:underline"
-        >
-          Todas las batallas en YouTube <ArrowUpRight aria-hidden className="size-4" />
-        </a>
-        <YouTubeFacade id={REEL} thumbId={AFTERMOVIE.id} title="Lo mejor de la SWP 2025" large className="reveal mt-8" />
+      {/* Videos de la edición pasada */}
+      <section id="videos" className="mx-auto max-w-6xl px-5 py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <Title>Revive la SWP 2025</Title>
+          <a
+            href={YOUTUBE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#eecf8f] hover:underline"
+          >
+            Todas las batallas en YouTube <ArrowUpRight aria-hidden className="size-4" />
+          </a>
+        </div>
+        <YouTubeFacade id={REEL} thumbId={AFTERMOVIE.id} title="Lo mejor de la SWP 2025" large className="mt-10" />
         <a
           href={`https://www.youtube.com/watch?v=${AFTERMOVIE.id}`}
           target="_blank"
@@ -475,90 +418,97 @@ export function Landing() {
         </a>
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {BATTLES.map((b) => (
-            <li key={b.id} className="reveal">
+            <li key={b.id}>
               <YouTubeFacade id={b.id} title={b.title} />
             </li>
           ))}
         </ul>
-      </Chapter>
+      </section>
 
-      <Chapter n={5} id="entradas" title="Tu pase al reencuentro" center>
-        <p className="reveal mx-auto mt-4 max-w-xl text-white/75">
-          Preventa por tramos: cuanto antes compras, menos pagas. Pago con Yape o Plin desde Perú y Western Union desde el extranjero.
-        </p>
-        <div className="mt-14 grid items-center gap-8 md:grid-cols-3">
-          {tickets.map((tk, i) => (
-            <div key={tk.name} className="reveal" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-              <div className={`ticket ${tk.featured ? "is-featured" : ""}`}>
-                <div className="px-7 pt-6 pb-7">
-                  <p className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.3em] opacity-70">
-                    <span>SWP 2027</span>
-                    <span>Admit one</span>
-                  </p>
-                  {tk.featured && <p className="mt-4 text-xs font-extrabold uppercase tracking-widest">★ Recomendado</p>}
-                  <h3 className={`${display} mt-3 text-3xl leading-none`}>{tk.name}</h3>
-                  <p className="mt-2 text-sm font-semibold opacity-80">{tk.note}</p>
-                  <ul className="mt-5 space-y-1.5 text-sm">
-                    {tk.perks.map((p) => (
-                      <li key={p} className="flex items-center justify-center gap-2">
-                        <Zap aria-hidden className="size-3 fill-current" /> {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="ticket-stub px-7 pt-6 pb-7">
-                  <p className={`${display} text-lg`}>Precio próximamente</p>
-                  <a
-                    href={TICKETS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-current px-6 py-2.5 text-sm font-bold uppercase tracking-wider"
-                  >
-                    <span className="ticket-cta">Reservar</span>
-                    <ArrowUpRight aria-hidden className="ticket-cta size-4" />
-                  </a>
-                </div>
-              </div>
+      {/* Jueces: pósters como los de la SWP 2025 */}
+      <section id="jueces" className="mx-auto max-w-6xl px-5 py-24">
+        <Title>Jueces</Title>
+        <p className="mt-3 max-w-prose text-white/75">Jurado nacional e internacional. Los revelamos uno a uno en nuestro Instagram.</p>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {judges.map((j) => (
+            <JudgePoster key={j.category} {...j} />
+          ))}
+        </div>
+      </section>
+
+      {/* Entradas */}
+      <section id="entradas" className="mx-auto max-w-6xl px-5 py-24 text-center">
+        <Title>Entradas</Title>
+        <p className="mx-auto mt-4 max-w-xl text-white/75">Preventa por tramos: cuanto antes compras, menos pagas. Pago con Yape o Plin desde Perú y Western Union desde el extranjero.</p>
+        <div className="mt-14 grid items-center gap-6 md:grid-cols-3">
+          {tickets.map((t) => (
+            <div
+              key={t.name}
+              className={`relative flex flex-col items-center gap-4 rounded-3xl p-8 ${
+                t.featured
+                  ? "bg-[linear-gradient(160deg,#fd8a31,#fd0331_55%,#8f0a1f)] py-12 shadow-[0_24px_60px_-20px_rgb(253_3_49/0.8)] md:order-none"
+                  : "border border-white/15 bg-white/[0.03]"
+              }`}
+            >
+              {t.featured && (
+                <span className="absolute -top-3 rounded-full bg-[#eecf8f] px-3 py-1 text-xs font-extrabold uppercase text-[#3b0a12]">
+                  Recomendado
+                </span>
+              )}
+              <h3 className={`${display} text-3xl text-white`}>{t.name}</h3>
+              <p className={`text-sm font-semibold ${t.featured ? "text-white" : "text-[#eecf8f]"}`}>{t.note}</p>
+              <ul className="space-y-1 text-sm">
+                {t.perks.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+              <p className={`${display} text-xl`}>Precio próximamente</p>
+              <CtaButton href={TICKETS_URL} solid={!t.featured}>Reservar</CtaButton>
             </div>
           ))}
         </div>
-      </Chapter>
+      </section>
 
-      {/* Historia y cifras sobre la foto de la quedada de la SWP 2025 */}
-      <div className="relative isolate overflow-hidden">
+      {/* Cifras sobre foto de la comunidad */}
+      <section className="relative isolate overflow-hidden px-5 py-28 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo */}
         <img src="/sites/cslunited/quedada-2025.jpg" alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover object-[50%_80%]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#140306_0%,rgb(20_3_6/0.8)_22%,rgb(20_3_6/0.78)_78%,#140306_100%)]" />
-        <Chapter n={6} title="Construyendo la escena">
-          <ul className="reveal mt-8 flex flex-wrap gap-3" aria-label="Países que llegaron a la SWP 2025">
-            {COUNTRIES_2025.map(([code, name], i) => (
-              <li key={code} className="flag" style={{ "--i": i } as React.CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- bandera pequeña */}
-                <img src={`/sites/cslunited/banderas/${code}.png`} alt={name} title={name} width={40} height={27} loading="lazy" className="h-7 w-auto rounded-[3px]" />
-              </li>
-            ))}
-          </ul>
-          <ol className="mt-12 grid gap-8 sm:grid-cols-4">
-            {history.map((h, i) => (
-              <li key={h.year} className="reveal relative border-t-2 border-[#fd0331] pt-5" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-                <span aria-hidden className="absolute -top-[7px] left-0 size-3 rounded-full bg-[#fd0331]" />
-                <p className={`${display} text-4xl ${i === history.length - 1 ? "text-[#eecf8f]" : "text-white"}`}>{h.year}</p>
-                <p className="mt-2 text-sm text-white/75">{h.text}</p>
-              </li>
-            ))}
-          </ol>
-          <ul className="mt-20 grid gap-12 sm:grid-cols-3">
-            {stats.map(({ icon: Icon, value, label, text }) => (
-              <li key={label} className="reveal">
-                <Icon aria-hidden className="size-8 text-[#fd8a31]" strokeWidth={1.75} />
-                <p className={`${display} mt-3 text-4xl text-white`}>{value}</p>
-                <p className={`${display} text-lg text-[#eecf8f]`}>{label}</p>
-                <p className="mt-2 max-w-64 text-sm text-white/75">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </Chapter>
-      </div>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#140306_0%,rgb(20_3_6/0.78)_30%,rgb(20_3_6/0.78)_70%,#140306_100%)]" />
+        <Title>Construyendo la escena</Title>
+        <p className="mx-auto mt-4 max-w-xl text-white/80">
+          La SWP reúne a quienes vienen a competir y a quienes la siguen desde casa por redes.
+        </p>
+        <ul className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-3" aria-label="Países que llegaron a la SWP 2025">
+          {COUNTRIES_2025.map(([code, name]) => (
+            <li key={code} className="flag">
+              {/* eslint-disable-next-line @next/next/no-img-element -- bandera pequeña */}
+              <img src={`/sites/cslunited/banderas/${code}.png`} alt={name} title={name} width={40} height={27} loading="lazy" className="h-7 w-auto rounded-[3px]" />
+            </li>
+          ))}
+        </ul>
+        <ul className="mx-auto mt-14 grid max-w-5xl gap-12 sm:grid-cols-3">
+          {stats.map(({ icon: Icon, value, label, text }) => (
+            <li key={label}>
+              <Icon aria-hidden className="mx-auto size-9 text-[#fd8a31]" strokeWidth={1.75} />
+              <p className={`${display} mt-4 text-4xl text-white`}>{value}</p>
+              <p className={`${display} text-lg text-[#eecf8f]`}>{label}</p>
+              <p className="mx-auto mt-2 max-w-64 text-sm text-white/75">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Historia */}
+      <section className="mx-auto max-w-6xl px-5 py-24">
+        <Title>Nuestra historia</Title>
+        <ol className="mt-12 grid gap-8 sm:grid-cols-4">
+          {history.map((h, i) => (
+            <li key={h.year} className="relative border-t-2 border-[#fd0331] pt-5">
+              <span aria-hidden className="absolute -top-[7px] left-0 size-3 rounded-full bg-[#fd0331]" />
+              <p className={`${display} text-4xl ${i === history.length - 1 ? "text-[#eecf8f]" : "text-white"}`}>{h.year}</p>
+              <p className="mt-2 text-sm text-white/75">{h.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {/* FAQ: preguntas a los lados del logo luminoso */}
       <section id="faq" className="mx-auto max-w-6xl px-5 py-24">
@@ -570,22 +520,32 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Cierre: un último portal */}
-      <section className="relative isolate overflow-hidden px-5 py-28 text-center">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_55%,rgb(255_180_200/0.35)_0%,#8f0a1f_30%,#140306_70%)]" />
-        <div className="cta-portal portal-aura reveal mx-auto grid aspect-[0.62] w-[min(20rem,70vw)] place-items-center px-6">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#8f0a1f]">28.07.27 · Lima</p>
-            <p className={`${display} mt-3 text-4xl leading-[0.9] text-[#3b0a12] sm:text-5xl`}>Cruza el portal</p>
-          </div>
-        </div>
-        <div className="mt-12 flex flex-wrap justify-center gap-3">
-          <CtaButton href={TICKETS_URL} solid>Reservar entrada</CtaButton>
-          <CtaButton href={INSTAGRAM}>Síguenos @csl.united</CtaButton>
-        </div>
+      {/* Cierre */}
+      <section className="grain relative isolate overflow-hidden bg-[linear-gradient(120deg,#c8102e,#e01030_50%,#d9481f)] px-5 py-24 text-center">
+        <p className="text-lg font-semibold">Entrena con los mejores</p>
+        <p className={`${display} mx-auto mt-3 max-w-4xl text-4xl text-balance sm:text-6xl`}>Rétate. Llévalo al siguiente nivel.</p>
+        <a
+          href={INSTAGRAM}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-9 inline-flex items-center gap-2 rounded-full bg-white px-8 py-3 font-extrabold uppercase tracking-wider text-[#8f0a1f] transition-colors hover:bg-[#eecf8f]"
+        >
+          Síguenos @csl.united <ArrowUpRight aria-hidden className="size-4" />
+        </a>
       </section>
 
       <Ticker />
+
+      {/* Eslogan de la SWP a todo el ancho, como cierre antes del pie. */}
+      <section aria-label="Eslogan" className="future-mark overflow-hidden px-3 pt-16 pb-6 text-center">
+        <p className={`${display} text-[clamp(2.8rem,12.5vw,13rem)] leading-[0.82] text-[#eecf8f]`}>
+          <Scramble text="Welcome" />
+          <br />
+          <span className="text-[0.62em] tracking-[0.08em] text-white">
+            <Scramble text="to the future" />
+          </span>
+        </p>
+      </section>
 
       <footer className="mx-auto grid max-w-6xl gap-10 px-5 py-16 text-sm sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.6fr]">
         <div>
@@ -600,7 +560,15 @@ export function Landing() {
         <nav aria-label="Secciones">
           <p className={`${display} text-[#eecf8f]`}>Páginas</p>
           <ul className="mt-3 space-y-2">
-            {[["#inicio", "Inicio"], ...nav.slice(0, 4), ["#entradas", "Entradas"], ["#faq", "Preguntas frecuentes"]].map(([href, label]) => (
+            {[
+              ["#inicio", "Inicio"],
+              ["#evento", "El evento"],
+              ["#categorias", "Categorías"],
+              ["#videos", "Videos"],
+              ["#jueces", "Jueces"],
+              ["#entradas", "Entradas"],
+              ["#faq", "Preguntas frecuentes"],
+            ].map(([href, label]) => (
               <li key={href}>
                 <a href={href} className="text-white/75 hover:text-[#eecf8f] hover:underline">{label}</a>
               </li>
