@@ -1,7 +1,5 @@
 import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
-import { CursorLens } from "./cursor-lens";
-import { DevCredit } from "./dev-credit";
 import { DistortImage } from "./distort-image";
 import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
@@ -151,8 +149,44 @@ function CtaButton({ href, children, solid = false }: { href: string; children: 
   );
 }
 
+/**
+ * Juez sin revelar: silueta encapuchada delante de las letras SWP que se mueve al ritmo (cabeza y hombros),
+ * con un "?" que parpadea. Cada póster tiene su pose y su desfase para que no se muevan igual.
+ */
+function Incognito({ variant }: { variant: number }) {
+  return (
+    <svg
+      viewBox="0 0 100 120"
+      aria-hidden
+      className={`incognito absolute inset-x-0 bottom-0 -z-10 mx-auto h-[78%] ${variant % 2 ? "-scale-x-100" : ""}`}
+      style={{ "--delay": `${variant * -0.37}s` } as React.CSSProperties}
+    >
+      <defs>
+        <linearGradient id={`rim-${variant}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffd0d8" />
+          <stop offset="1" stopColor="#fd0331" />
+        </linearGradient>
+      </defs>
+      <g className="incognito-body">
+        <path
+          d="M4 120 L6 98 C8 84 18 76 32 73 L68 73 C82 76 92 84 94 98 L96 120 Z"
+          fill="#2a050c"
+          stroke={`url(#rim-${variant})`}
+          strokeWidth="1.2"
+        />
+        <g className="incognito-head">
+          <path d="M28 52 C26 26 74 26 72 52 C72 64 64 74 50 75 C36 74 28 64 28 52 Z" fill="#2a050c" stroke={`url(#rim-${variant})`} strokeWidth="1.2" />
+          <ellipse cx="50" cy="55" rx="14" ry="15" fill="#140306" />
+          {variant === 1 && <rect x="35" y="27" width="30" height="7" rx="3" fill="#3b0a12" />}
+          <text x="50" y="62" textAnchor="middle" className="incognito-q" fill="#eecf8f" fontSize="20" fontWeight="900">?</text>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 /** Póster de juez al estilo SWP 2025: cinta crema arriba y nombre gigante detrás. */
-function JudgePoster({ category, name, country, photo }: Judge) {
+function JudgePoster({ category, name, country, photo, variant = 0 }: Judge & { variant?: number }) {
   const shown = name ?? "Por anunciar";
   return (
     <article className="grain relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffb347_0%,#fd0331_45%,#8f0a1f_100%)] shadow-[0_24px_50px_-24px_rgb(253_3_49/0.7)]">
@@ -165,6 +199,7 @@ function JudgePoster({ category, name, country, photo }: Judge) {
       >
         SWP<br />SWP<br />SWP
       </p>
+      {!photo && <Incognito variant={variant} />}
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element -- recorte del póster
         <img src={photo} alt={shown} className="absolute inset-x-0 bottom-0 -z-10 h-[85%] w-full object-cover object-top" />
@@ -224,7 +259,6 @@ function FaqList({ items }: { items: { q: string; a: string }[] }) {
 export function Landing() {
   return (
     <main className="overflow-x-clip">
-      <CursorLens />
 
       {/* Intro: la fecha gigante sobre negro deja ver la portada (vídeo de batallas) a través de las cifras;
           luego se amplía y se abre a la portada. Solo CSS: también funciona sin JS y no deja hacer scroll mientras dura. */}
@@ -375,25 +409,6 @@ export function Landing() {
         </ul>
       </section>
 
-      {/* Bailarines: fotos invertidas; el cursor revela sus colores reales */}
-      <section aria-label="Bailarines de la comunidad" className="py-16">
-        <div className="flex gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:thin] [justify-content:safe_center]">
-          {DANCER_PHOTOS.map((photo) => (
-            // eslint-disable-next-line @next/next/no-img-element -- tamaño fijo, sin necesidad de optimización
-            <img
-              key={photo.src}
-              src={photo.src}
-              alt={photo.alt}
-              width={200}
-              height={278}
-              loading="lazy"
-              data-lens
-              className="inverted h-[278px] w-[200px] shrink-0 object-cover"
-            />
-          ))}
-        </div>
-      </section>
-
       {/* Videos de la edición pasada */}
       <section id="videos" className="mx-auto max-w-6xl px-5 py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -430,38 +445,47 @@ export function Landing() {
         <Title>Jueces</Title>
         <p className="mt-3 max-w-prose text-white/75">Jurado nacional e internacional. Los revelamos uno a uno en nuestro Instagram.</p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {judges.map((j) => (
-            <JudgePoster key={j.category} {...j} />
+          {judges.map((j, i) => (
+            <JudgePoster key={j.category} {...j} variant={i} />
           ))}
         </div>
       </section>
 
       {/* Entradas */}
       <section id="entradas" className="mx-auto max-w-6xl px-5 py-24 text-center">
-        <Title>Entradas</Title>
+        <Title>Tu pase al futuro</Title>
         <p className="mx-auto mt-4 max-w-xl text-white/75">Preventa por tramos: cuanto antes compras, menos pagas. Pago con Yape o Plin desde Perú y Western Union desde el extranjero.</p>
-        <div className="mt-14 grid items-center gap-6 md:grid-cols-3">
-          {tickets.map((t) => (
-            <div
-              key={t.name}
-              className={`relative flex flex-col items-center gap-4 rounded-3xl p-8 ${
-                t.featured
-                  ? "bg-[linear-gradient(160deg,#fd8a31,#fd0331_55%,#8f0a1f)] py-12 shadow-[0_24px_60px_-20px_rgb(253_3_49/0.8)] md:order-none"
-                  : "border border-white/15 bg-white/[0.03]"
-              }`}
-            >
-              {t.featured && (
-                <span className="absolute -top-3 rounded-full bg-[#eecf8f] px-3 py-1 text-xs font-extrabold uppercase text-[#3b0a12]">
-                  Recomendado
-                </span>
-              )}
-              <h3 className={`${display} text-3xl text-white`}>{t.name}</h3>
-              <p className={`text-sm font-semibold ${t.featured ? "text-white" : "text-[#eecf8f]"}`}>{t.note}</p>
-              <ul className="space-y-1 text-sm">
-                {t.perks.map((p) => <li key={p}>{p}</li>)}
-              </ul>
-              <p className={`${display} text-xl`}>Precio próximamente</p>
-              <CtaButton href={TICKETS_URL} solid={!t.featured}>Reservar</CtaButton>
+        <div className="mt-14 grid items-center gap-8 md:grid-cols-3">
+          {tickets.map((tk) => (
+            <div key={tk.name} className={`ticket ${tk.featured ? "is-featured" : ""}`}>
+              <div className="px-7 pt-6 pb-7">
+                <p className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.3em] opacity-70">
+                  <span>SWP 2027</span>
+                  <span>Admit one</span>
+                </p>
+                {tk.featured && <p className="mt-4 text-xs font-extrabold uppercase tracking-widest">★ Recomendado</p>}
+                <h3 className={`${display} mt-3 text-3xl leading-none`}>{tk.name}</h3>
+                <p className="mt-2 text-sm font-semibold opacity-80">{tk.note}</p>
+                <ul className="mt-5 space-y-1.5 text-sm">
+                  {tk.perks.map((p) => (
+                    <li key={p} className="flex items-center justify-center gap-2">
+                      <Zap aria-hidden className="size-3 fill-current" /> {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="ticket-stub px-7 pt-6 pb-7">
+                <p className={`${display} text-lg`}>Precio próximamente</p>
+                <a
+                  href={TICKETS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-current px-6 py-2.5 text-sm font-bold uppercase tracking-wider"
+                >
+                  <span className="ticket-cta">Reservar</span>
+                  <ArrowUpRight aria-hidden className="ticket-cta size-4" />
+                </a>
+              </div>
             </div>
           ))}
         </div>
@@ -484,7 +508,16 @@ export function Landing() {
             </li>
           ))}
         </ul>
-        <ul className="mx-auto mt-14 grid max-w-5xl gap-12 sm:grid-cols-3">
+        <ol className="mx-auto mt-14 grid max-w-6xl gap-8 text-left sm:grid-cols-4">
+          {history.map((h, i) => (
+            <li key={h.year} className="relative border-t-2 border-[#fd0331] pt-5">
+              <span aria-hidden className="absolute -top-[7px] left-0 size-3 rounded-full bg-[#fd0331]" />
+              <p className={`${display} text-4xl ${i === history.length - 1 ? "text-[#eecf8f]" : "text-white"}`}>{h.year}</p>
+              <p className="mt-2 text-sm text-white/75">{h.text}</p>
+            </li>
+          ))}
+        </ol>
+        <ul className="mx-auto mt-20 grid max-w-5xl gap-12 sm:grid-cols-3">
           {stats.map(({ icon: Icon, value, label, text }) => (
             <li key={label}>
               <Icon aria-hidden className="mx-auto size-9 text-[#fd8a31]" strokeWidth={1.75} />
@@ -494,20 +527,6 @@ export function Landing() {
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* Historia */}
-      <section className="mx-auto max-w-6xl px-5 py-24">
-        <Title>Nuestra historia</Title>
-        <ol className="mt-12 grid gap-8 sm:grid-cols-4">
-          {history.map((h, i) => (
-            <li key={h.year} className="relative border-t-2 border-[#fd0331] pt-5">
-              <span aria-hidden className="absolute -top-[7px] left-0 size-3 rounded-full bg-[#fd0331]" />
-              <p className={`${display} text-4xl ${i === history.length - 1 ? "text-[#eecf8f]" : "text-white"}`}>{h.year}</p>
-              <p className="mt-2 text-sm text-white/75">{h.text}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       {/* FAQ: preguntas a los lados del logo luminoso */}
@@ -556,6 +575,12 @@ export function Landing() {
           </p>
           <p className="mt-2 max-w-60 text-white/60">Comunidad Cutting Shapes / Shuffle de Lima, Perú.</p>
           <p className="mt-6 text-white/40">© 2027 CSL United</p>
+          <p className="mt-1 text-xs text-white/30">
+            Web por{" "}
+            <a href="https://www.instagram.com/tefoh__/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-[#eecf8f] hover:underline">
+              HaroldATdev
+            </a>
+          </p>
         </div>
         <nav aria-label="Secciones">
           <p className={`${display} text-[#eecf8f]`}>Páginas</p>
@@ -591,7 +616,6 @@ export function Landing() {
           </div>
         </div>
       </footer>
-      <DevCredit />
       <VideoDialog reel={HERO_CLIPS} />
     </main>
   );
