@@ -7,7 +7,7 @@ import { Teaser } from "./teaser";
 const LAUNCH = new Date("2027-02-26T00:00:00-05:00");
 
 // La página se regenera cada hora, así cambia sola de suspense a landing el día del lanzamiento.
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",

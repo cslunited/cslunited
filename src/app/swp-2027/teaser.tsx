@@ -30,6 +30,38 @@ export const RETURNING: Warrior[] = [
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 80, g: 84.1, gm: 86, h: 18 },
 ];
 
+// Carpeta pública Fotos_SneakPeak del Drive de CSL. Cada foto "NN_NOMBRE@ig.jpg" abre el portal NN
+// (el @ig es opcional). Se relee cada 5 min: subir la foto al Drive es publicarla.
+const DRIVE_FOLDER = "13A9vbmyOeOHa8Q1uA17gkTUtLd3z5S6f";
+const DRIVE_NAME = /^(\d{1,2})_([^@.]+?)(?:@([\w.]+?))?\.(?:jpe?g|png|webp)$/i;
+
+/** Lee los archivos de la carpeta (vista embebida pública, sin clave). Si falla, se queda con lo local. */
+export function parseDriveFolder(html: string) {
+  const out = new Map<number, { name: string; ig: string | null; photo: string }>();
+  for (const [, id, title] of html.matchAll(/id="entry-([\w-]+)"[\s\S]*?flip-entry-title">([^<]+)</g)) {
+    const m = DRIVE_NAME.exec(title.trim());
+    if (!m) continue;
+    const name = m[2].replace(/_/g, " ").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+    out.set(Number(m[1]) - 1, { name, ig: m[3] ?? null, photo: `https://lh3.googleusercontent.com/d/${id}=w900` });
+  }
+  return out;
+}
+
+async function withDrivePhotos(): Promise<Warrior[]> {
+  try {
+    const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${DRIVE_FOLDER}`, { next: { revalidate: 300 } });
+    if (!res.ok) return RETURNING;
+    const drive = parseDriveFolder(await res.text());
+    // Las fotos ya recortadas a mano (en /public) ganan; el Drive rellena los portales que faltan.
+    return RETURNING.map((w, i) => {
+      const d = drive.get(i);
+      return w.photo || !d ? w : { ...w, name: d.name, ig: d.ig, photo: d.photo };
+    });
+  } catch {
+    return RETURNING;
+  }
+}
+
 export const nowMs = () => Date.now();
 export const isPast = (iso: string, now: number) => now >= new Date(iso.length === 10 ? `${iso}T00:00:00-05:00` : iso).getTime();
 
@@ -62,10 +94,13 @@ export function Gate({ w, open }: { w: Warrior; open: boolean }) {
 }
 
 /** `now`/`teaserId` solo los fuerza la vista previa (/swp-2027/preview/suspense?fecha=…). */
-export function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string | null }) {
+export async function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string | null }) {
   const t = now ?? nowMs();
   const reunited = isPast(REUNION, t);
-  const opened = RETURNING.filter((w) => isPast(w.date, t)).length;
+  const warriors = await withDrivePhotos();
+  // Un portal se abre cuando tiene foto (subida al Drive); la vista previa con ?fecha= abre también por fecha.
+  const isOpen = (w: Warrior) => !!w.photo || (now !== undefined && isPast(w.date, t));
+  const opened = warriors.filter(isOpen).length;
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#1a1626] text-white">
@@ -75,8 +110,8 @@ export function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string
           <source media="(orientation: portrait)" srcSet={SCENE_MOVIL} />
           <img src={SCENE_PC} alt="" className="absolute inset-0 size-full" fetchPriority="high" />
         </picture>
-        {RETURNING.map((w) => (
-          <Gate key={w.date} w={w} open={isPast(w.date, t)} />
+        {warriors.map((w) => (
+          <Gate key={w.date} w={w} open={isOpen(w)} />
         ))}
         <CenterPortal reunited={reunited} teaser={reunited ? teaser : null} launchLabel={LAUNCH_LABEL} />
       </div>
