@@ -2,13 +2,14 @@
 
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
+import { ReunionCountdown } from "./teaser-phrase";
 
 /**
  * Portal central: la persona principal. Late hasta el reencuentro; desde entonces, al cruzarlo la cámara entra en el portal
  * con un destello blanco y aparece el teaser. Al cerrarlo, otro destello y se anuncia la apertura de la web.
  * `teaser`: código de un reel de Instagram (instagram.com/reel/<código>) o la ruta de un .mp4 propio (se reproduce solo).
  */
-export function CenterPortal({ reunited, teaser, launchLabel }: { reunited: boolean; teaser: string | null; launchLabel: string }) {
+export function CenterPortal({ reunited, reunion, teaser, launchLabel }: { reunited: boolean; reunion: string; teaser: string | null; launchLabel: string }) {
   const portal = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [phase, setPhase] = useState<"idle" | "entering" | "watching">("idle");
@@ -52,7 +53,7 @@ export function CenterPortal({ reunited, teaser, launchLabel }: { reunited: bool
       )}
 
       <p className="gate-center-label pointer-events-none font-[family-name:var(--font-display)] text-[clamp(1.4rem,3vw,2.4rem)] font-black uppercase tracking-[0.2em] [text-shadow:0_2px_20px_rgb(0_0_0/0.7)]">
-        {seen ? `La web abre el ${launchLabel}` : reunited ? (canEnter ? "Cruza el portal" : "El reencuentro") : "27.12"}
+        {seen ? `La web abre el ${launchLabel}` : reunited ? (canEnter ? "Cruza el portal" : "El reencuentro") : <ReunionCountdown to={reunion} fallback="27.12" />}
       </p>
 
       {phase === "entering" && <div aria-hidden className="enter-flash" />}

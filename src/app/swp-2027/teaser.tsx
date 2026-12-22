@@ -1,4 +1,5 @@
 import { CenterPortal } from "./teaser-portal";
+import { GlitchPhrase } from "./teaser-phrase";
 
 /*
  * Página de suspense hasta el lanzamiento de la web. Fondo: la escena de la primera historia (Rodro),
@@ -6,7 +7,10 @@ import { CenterPortal } from "./teaser-portal";
  * Diez portales se abren solos, uno al día, hasta el reencuentro (27 dic): ahí el portal central abre el teaser.
  */
 
-export const REUNION = "2026-12-27T00:00:00-05:00"; // si cambia, cámbialo también en src/proxy.ts
+export const REUNION = "2026-12-27T12:00:00-05:00"; // mediodía de Lima; si cambia, cámbialo también en src/proxy.ts
+// El día del reencuentro, desde las 00:00 la frase final se arma letra a letra hasta REUNION.
+export const FINAL_START = "2026-12-27T00:00:00-05:00";
+export const FINAL_PHRASE = "Before the eyes of the world";
 // Teaser: código del reel de Instagram (instagram.com/reel/<código>/) o, mejor, el .mp4 en /public (se reproduce solo, sin clic extra).
 const TEASER: string | null = null;
 const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
@@ -23,8 +27,8 @@ export const RETURNING: Warrior[] = [
   { name: "Naydelin", phrase: "One Day", ig: "naydemonss", photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 10 },
   { name: "Angarita", phrase: "We Learned", ig: "carlos.angarita1", photo: "/sites/cslunited/teaser/angarita.jpg", date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 10 },
   { name: "Fobos", phrase: "We grew up", ig: "fobos_nightsoul", photo: "/sites/cslunited/teaser/fobos.jpg", date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 5 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 5 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 7 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 5 },
+  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-24", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 7 },
   { name: "Kenshi", phrase: "But we remained", ig: "kenshi.shuffler", photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-22", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 7 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 13.2, xm: 20, g: 84.1, gm: 86, h: 18 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 80, g: 84.1, gm: 86, h: 18 },
@@ -115,11 +119,11 @@ export async function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: 
         {warriors.map((w) => (
           <Gate key={w.date} w={w} open={isOpen(w)} />
         ))}
-        <CenterPortal reunited={reunited} teaser={reunited ? teaser : null} launchLabel={LAUNCH_LABEL} />
+        <CenterPortal reunited={reunited} reunion={REUNION} teaser={reunited ? teaser : null} launchLabel={LAUNCH_LABEL} />
       </div>
 
       <p className="absolute inset-x-0 top-[9svh] z-[90] px-5 text-center text-[clamp(1.2rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/95 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
-        The moment has arrived
+        <GlitchPhrase phrase={currentPhrase(t)} finalPhrase={FINAL_PHRASE} start={FINAL_START} end={REUNION} />
       </p>
 
       <div className="absolute inset-x-0 bottom-[3svh] z-[90] flex flex-col items-center gap-2 px-5 text-center">
