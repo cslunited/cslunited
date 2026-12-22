@@ -597,13 +597,14 @@ a.return-card:hover img { scale: 1.06; }
 /* La foto de respaldo de la portada se apaga en cuanto se ve un vídeo, para no superponerse. */
 .hero-poster { transition: opacity 0.6s; }
 .hero-poster:has(~ .bg-videos [data-ready]) { opacity: 0; }
-/* Portal: el título se glitchea (desfase rojo/cian a saltos); las letras las cambia <GlitchPhrase>. */
+/* Portal: el título se glitchea sin parar (desfase rojo/cian y sacudidas); las letras las cambia <GlitchPhrase>. */
 @media (prefers-reduced-motion: no-preference) {
-  .glitch { animation: glitch-split 2.6s steps(1) infinite; }
+  .glitch { display: inline-block; animation: glitch-split 0.9s steps(1) infinite; }
 }
 @keyframes glitch-split {
-  0%, 88%, 100% { text-shadow: 0 2px 20px rgb(0 0 0 / 0.5); }
-  90% { text-shadow: -2px 0 rgb(253 3 49 / 0.8), 2px 0 rgb(0 220 255 / 0.6), 0 2px 20px rgb(0 0 0 / 0.5); translate: 1px 0; }
-  93% { text-shadow: 2px 0 rgb(253 3 49 / 0.8), -2px 0 rgb(0 220 255 / 0.6), 0 2px 20px rgb(0 0 0 / 0.5); translate: -1px 0; }
-  96% { text-shadow: -1px 0 rgb(253 3 49 / 0.6), 1px 0 rgb(0 220 255 / 0.4), 0 2px 20px rgb(0 0 0 / 0.5); translate: 0 0; }
+  0% { text-shadow: -2px 0 rgb(253 3 49 / 0.85), 2px 0 rgb(0 220 255 / 0.6), 0 2px 20px rgb(0 0 0 / 0.5); translate: 0 0; }
+  20% { text-shadow: 3px 0 rgb(253 3 49 / 0.85), -3px 0 rgb(0 220 255 / 0.6), 0 2px 20px rgb(0 0 0 / 0.5); translate: -2px 1px; skew: -6deg 0; }
+  40% { text-shadow: -1px 0 rgb(253 3 49 / 0.7), 1px 0 rgb(0 220 255 / 0.5), 0 2px 20px rgb(0 0 0 / 0.5); translate: 1px 0; skew: 0 0; }
+  60% { text-shadow: 4px 0 rgb(253 3 49 / 0.9), -2px 0 rgb(0 220 255 / 0.7), 0 2px 20px rgb(0 0 0 / 0.5); translate: 2px -1px; }
+  80% { text-shadow: -3px 0 rgb(253 3 49 / 0.8), 3px 0 rgb(0 220 255 / 0.6), 0 2px 20px rgb(0 0 0 / 0.5); translate: -1px 0; skew: 4deg 0; }
 }
