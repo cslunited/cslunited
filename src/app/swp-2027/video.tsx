@@ -109,13 +109,18 @@ export function BackgroundVideos({
 
       if (n === active) {
         if (!shown && t !== undefined && t >= c.start + SHOW_AFTER) show(n);
+        if (!shown && state === 2) send(players[n], "playVideo"); // pausado por el navegador antes de verse: que siga
         const ending = state === 0 || m.event === "onError" || (t !== undefined && t >= c.end - LEAD);
         // Sin reproducir (pausado, terminado, sin arrancar o en espera), YouTube pinta su botón de play/pausa encima:
         // se oculta, y si el navegador lo pausó se le pide seguir; vuelve a verse cuando reproduce de nuevo.
         if (shown && (state === -1 || state === 0 || state === 2 || state === 5)) {
           players[n].removeAttribute("data-ready");
           if (state === 2) send(players[n], "playVideo");
-        } else if (shown && state === 1) players[n].setAttribute("data-ready", "");
+        } else if (shown && state === 1 && !players[n].hasAttribute("data-ready")) {
+          // Al reanudar, YouTube pinta un ícono grande de play/pausa en el centro que se desvanece: se espera a que acabe.
+          const f = players[n];
+          timers.push(window.setTimeout(() => f === players[active] && f.setAttribute("data-ready", ""), 1200));
+        }
         if (shown && ending && !starting) {
           starting = true;
           send(players[1 - active], "playVideo");
