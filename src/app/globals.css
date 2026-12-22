@@ -578,19 +578,16 @@ a.return-card:hover img { scale: 1.06; }
 .cat-card img { filter: grayscale(1) sepia(0.4) hue-rotate(-30deg) saturate(2) brightness(0.8); transition: filter 0.5s, scale 0.8s var(--ease-out-expo); }
 .cat-card:hover img { filter: none; scale: 1.06; }
 .cat-card { box-shadow: inset 0 0 0 1px rgb(238 207 143 / 0.15); }
-/* v3: jueces sin revelar. La silueta rebota al ritmo y el "?" parpadea; cada póster con su desfase. */
-.incognito { animation: incognito-in 0.9s var(--ease-out-expo) both; }
-.incognito-body { transform-box: fill-box; transform-origin: 50% 100%; }
-.incognito-head { transform-box: fill-box; transform-origin: 50% 90%; }
-.incognito-q { animation: incognito-q 2.4s steps(1) infinite; animation-delay: var(--delay, 0s); }
+/* v3: jueces sin revelar: silueta negra de una persona real con borde de luz. */
+.judge-incognito img { filter: drop-shadow(0 0 1px #ffd0d8) drop-shadow(0 0 14px rgb(253 3 49 / 0.55)); }
+.judge-q { text-shadow: 0 0 18px rgb(238 207 143 / 0.6); }
 @media (prefers-reduced-motion: no-preference) {
-  .incognito-body { animation: incognito-bounce 0.48s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
-  .incognito-head { animation: incognito-nod 0.96s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+  /* Respiración: el pecho sube y baja despacio (cada póster con su desfase) y la incógnita late con ella. */
+  .judge-incognito { transform-origin: 50% 100%; animation: judge-breathe 4.5s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+  .judge-q { animation: judge-q 4.5s ease-in-out infinite; animation-delay: var(--delay, 0s); }
 }
-@keyframes incognito-in { from { opacity: 0; translate: 0 12%; } }
-@keyframes incognito-bounce { from { translate: 0 0; } to { translate: 0 2.5%; scale: 1.02 0.98; } }
-@keyframes incognito-nod { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; translate: 0 3%; } }
-@keyframes incognito-q { 0%, 70%, 80% { opacity: 1; } 75%, 85% { opacity: 0.2; } }
+@keyframes judge-breathe { 0%, 100% { scale: 1 1; } 45% { scale: 1.012 1.025; } }
+@keyframes judge-q { 0%, 100% { opacity: 0.75; } 45% { opacity: 1; } }
 /* La foto de respaldo de la portada se apaga en cuanto se ve un vídeo, para no superponerse. */
 .hero-poster { transition: opacity 0.6s; }
 .hero-poster:has(~ .bg-videos iframe[data-ready]) { opacity: 0; }

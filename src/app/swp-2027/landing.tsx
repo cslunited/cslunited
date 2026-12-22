@@ -1,5 +1,6 @@
 import { ArrowUpRight, Globe2, Play, Plus, Trophy, Users, Zap } from "lucide-react";
 import { Countdown } from "./countdown";
+import { getJudges, type Judge } from "./judges";
 import { DistortImage } from "./distort-image";
 import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
@@ -67,15 +68,6 @@ const DANCER_PHOTOS = [
 
 // Rastro del cursor en la portada: las fotos de bailarines y 33 más de la SWP 2024-2025 (Drive y IG de CSL), a 320x427.
 const TRAIL_PHOTOS = [...DANCER_PHOTOS.map((p) => p.src), ...Array.from({ length: 33 }, (_, i) => `/sites/cslunited/rastro/${i + 1}.jpg`)];
-
-// Rellena name/country/photo cuando se revele cada juez.
-type Judge = { category: string; name: string | null; country: string | null; photo: string | null };
-const judges: Judge[] = [
-  { category: "CS / Shuffle 1vs1", name: null, country: null, photo: null },
-  { category: "CS / Shuffle 2vs2", name: null, country: null, photo: null },
-  { category: "Open Style 1vs1", name: null, country: null, photo: null },
-  { category: "Fem 1vs1", name: null, country: null, photo: null },
-];
 
 const stats = [
   { icon: Users, value: "+1.3K", label: "Comunidad", text: "Bailarines y fans que siguen a CSL United en Instagram." },
@@ -149,44 +141,8 @@ function CtaButton({ href, children, solid = false }: { href: string; children: 
   );
 }
 
-/**
- * Juez sin revelar: silueta encapuchada delante de las letras SWP que se mueve al ritmo (cabeza y hombros),
- * con un "?" que parpadea. Cada póster tiene su pose y su desfase para que no se muevan igual.
- */
-function Incognito({ variant }: { variant: number }) {
-  return (
-    <svg
-      viewBox="0 0 100 120"
-      aria-hidden
-      className={`incognito absolute inset-x-0 bottom-0 -z-10 mx-auto h-[78%] ${variant % 2 ? "-scale-x-100" : ""}`}
-      style={{ "--delay": `${variant * -0.37}s` } as React.CSSProperties}
-    >
-      <defs>
-        <linearGradient id={`rim-${variant}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffd0d8" />
-          <stop offset="1" stopColor="#fd0331" />
-        </linearGradient>
-      </defs>
-      <g className="incognito-body">
-        <path
-          d="M4 120 L6 98 C8 84 18 76 32 73 L68 73 C82 76 92 84 94 98 L96 120 Z"
-          fill="#2a050c"
-          stroke={`url(#rim-${variant})`}
-          strokeWidth="1.2"
-        />
-        <g className="incognito-head">
-          <path d="M28 52 C26 26 74 26 72 52 C72 64 64 74 50 75 C36 74 28 64 28 52 Z" fill="#2a050c" stroke={`url(#rim-${variant})`} strokeWidth="1.2" />
-          <ellipse cx="50" cy="55" rx="14" ry="15" fill="#140306" />
-          {variant === 1 && <rect x="35" y="27" width="30" height="7" rx="3" fill="#3b0a12" />}
-          <text x="50" y="62" textAnchor="middle" className="incognito-q" fill="#eecf8f" fontSize="20" fontWeight="900">?</text>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
 /** Póster de juez al estilo SWP 2025: cinta crema arriba y nombre gigante detrás. */
-function JudgePoster({ category, name, country, photo, variant = 0 }: Judge & { variant?: number }) {
+function JudgePoster({ category, name, ig, photo, silhouette, variant = 0 }: Judge & { variant?: number }) {
   const shown = name ?? "Por anunciar";
   return (
     <article className="grain relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,#ffb347_0%,#fd0331_45%,#8f0a1f_100%)] shadow-[0_24px_50px_-24px_rgb(253_3_49/0.7)]">
@@ -199,15 +155,26 @@ function JudgePoster({ category, name, country, photo, variant = 0 }: Judge & { 
       >
         SWP<br />SWP<br />SWP
       </p>
-      {!photo && <Incognito variant={variant} />}
-      {photo && (
-        // eslint-disable-next-line @next/next/no-img-element -- recorte del póster
-        <img src={photo} alt={shown} className="absolute inset-x-0 bottom-0 -z-10 h-[85%] w-full object-cover object-top" />
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- póster del diseñador (Drive)
+        <img src={photo} alt={shown} className="absolute inset-x-0 bottom-0 -z-10 h-[85%] w-full object-contain object-bottom" />
+      ) : (
+        // Juez sin revelar: silueta de una persona real que respira, con una incógnita encima.
+        <div aria-hidden className="judge-incognito absolute inset-x-0 bottom-0 -z-10 h-[80%]" style={{ "--delay": `${variant * -1.3}s` } as React.CSSProperties}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- silueta */}
+          <img src={silhouette} alt="" className="size-full object-contain object-bottom" />
+          <span className={`${display} judge-q absolute inset-x-0 top-[28%] text-center text-7xl text-[#eecf8f]`}>?</span>
+        </div>
       )}
       <div className="mt-auto p-5 text-center">
-        {country && <p className="text-sm font-semibold text-white">{country}</p>}
         <h3 className={`${display} text-3xl leading-none text-[#3b0a12] [-webkit-text-stroke:1px_#ff4159] [paint-order:stroke_fill] sm:text-4xl lg:text-3xl`}>
-          {shown}
+          {ig ? (
+            <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener noreferrer" className="hover:text-[#140306]">
+              {shown}
+            </a>
+          ) : (
+            shown
+          )}
         </h3>
       </div>
     </article>
@@ -256,7 +223,8 @@ function FaqList({ items }: { items: { q: string; a: string }[] }) {
 }
 
 /** Landing completa de la SWP 2027 (pública desde el lanzamiento; antes, solo en /swp-2027/preview). */
-export function Landing() {
+export async function Landing() {
+  const judges = await getJudges();
   return (
     <main className="overflow-x-clip">
 
