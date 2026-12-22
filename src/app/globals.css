@@ -286,12 +286,15 @@ html:has(.video-dialog[open]) { overflow: hidden; }
 
 
 /* Batallas de fondo en la portada: el vídeo cubre todo (16:9) y toma el rojo del fondo. */
+.bg-videos { container-type: size; }
 .bg-videos iframe {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100%, 177.78svh);
-  height: max(100%, 56.25vw);
+  /* 16:9 que cubre la caja (no la pantalla): si la portada es más alta que la pantalla, el reproductor no deja
+     franjas y sus controles (botón de pausa abajo a la izquierda) quedan fuera del recorte. */
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
   transform: translate(-50%, -50%) scale(1.35); /* recorta los bordes donde YouTube pone título y marca */
   border: 0;
   pointer-events: none;

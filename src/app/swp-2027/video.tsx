@@ -50,7 +50,7 @@ export function BackgroundVideos({
     if (!sound && (saveData || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
 
     const LEAD = 3; // segundos antes del final en que arranca (oculto) el siguiente corte
-    const SHOW_AFTER = 1.5; // segundos de reproducción antes de mostrarlo
+    const SHOW_AFTER = 2.5; // segundos de reproducción antes de mostrarlo (al arrancar YouTube enseña sus controles un momento)
     const url = (c: Clip, autoplay: boolean) =>
       `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=${autoplay ? 1 : 0}&mute=1&start=${c.start}&end=${c.end}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     const clipOf = [clips[0], clips[1 % clips.length]];
