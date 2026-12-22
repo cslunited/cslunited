@@ -25,7 +25,7 @@ export const RETURNING: Warrior[] = [
   { name: "Fobos", phrase: "We grew up", ig: "fobos_nightsoul", photo: "/sites/cslunited/teaser/fobos.jpg", date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 5 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 5 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 7 },
-  { name: "Kenshi", phrase: "But we remained", ig: "kenshi.shuffler", photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-24", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 7 },
+  { name: "Kenshi", phrase: "But we remained", ig: "kenshi.shuffler", photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-22", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 7 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 13.2, xm: 20, g: 84.1, gm: 86, h: 18 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 80, g: 84.1, gm: 86, h: 18 },
 ];
