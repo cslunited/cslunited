@@ -67,6 +67,7 @@ export function BackgroundVideos({
     let shown = false; // el activo ya se ve
     let starting = false; // el de reserva ya arrancó
     let next = 2 % clips.length; // próximo corte que se dejará preparado
+    let heard = false; // llegó algún mensaje de YouTube (si no, un bloqueador los corta)
 
     let z = 1;
     const timers: number[] = [];
@@ -100,6 +101,7 @@ export function BackgroundVideos({
       const n = players.findIndex((f) => f.contentWindow === e.source);
       const m = n < 0 ? null : ytMessage(e);
       if (!m) return;
+      heard = true;
       const info = (m.info && typeof m.info === "object" ? m.info : {}) as { playerState?: number; currentTime?: number };
       const state = m.event === "onStateChange" ? m.info : info.playerState;
       const t = info.currentTime;
@@ -108,8 +110,12 @@ export function BackgroundVideos({
       if (n === active) {
         if (!shown && t !== undefined && t >= c.start + SHOW_AFTER) show(n);
         const ending = state === 0 || m.event === "onError" || (t !== undefined && t >= c.end - LEAD);
-        // Pausado o terminado, YouTube pinta su botón de play encima: se oculta hasta que entre el siguiente.
-        if (shown && (state === 0 || state === 2)) players[n].removeAttribute("data-ready");
+        // Sin reproducir (pausado, terminado, sin arrancar o en espera), YouTube pinta su botón de play/pausa encima:
+        // se oculta, y si el navegador lo pausó se le pide seguir; vuelve a verse cuando reproduce de nuevo.
+        if (shown && (state === -1 || state === 0 || state === 2 || state === 5)) {
+          players[n].removeAttribute("data-ready");
+          if (state === 2) send(players[n], "playVideo");
+        } else if (shown && state === 1) players[n].setAttribute("data-ready", "");
         if (shown && ending && !starting) {
           starting = true;
           send(players[1 - active], "playVideo");
@@ -120,10 +126,10 @@ export function BackgroundVideos({
     };
 
     // Si un bloqueador (p. ej. el de Opera) corta los mensajes de YouTube, el vídeo nunca avisaría que arrancó:
-    // tras unos segundos con el iframe cargado se muestra igual.
+    // tras unos segundos con el iframe cargado se muestra igual. Si sí hay mensajes, solo se muestra reproduciendo.
     const append = () => {
       box.append(...players);
-      players[0].addEventListener("load", () => timers.push(window.setTimeout(() => !shown && show(0), 5000)), { once: true });
+      players[0].addEventListener("load", () => timers.push(window.setTimeout(() => !shown && !heard && show(0), 5000)), { once: true });
     };
     const io = new IntersectionObserver(
       ([e]) => {
