@@ -21,6 +21,7 @@ const YOUTUBE = "https://www.youtube.com/@csl.united";
 const AFTERMOVIE = { id: "Q98QmpiydDY", title: "Aftermovie Shuffle Warriors Perú 2025" };
 // Cortes de baile de las batallas 2025 (segundos), sin intros, pausas ni votaciones. Elegidos con los fotogramas de muestra de YouTube.
 // Portada: 27 cortes de 10 s de los top 8 de la SWP 2025 (1vs1 y 2vs2, canal de CSL United), alternando categorías.
+// En clips/ a 1280 px (móvil) y en clips/hd/ a 1920 px; <LocalClips> elige según la pantalla.
 const HERO_SRCS = Array.from({ length: 27 }, (_, i) => `/sites/cslunited/clips/${String(i + 1).padStart(2, "0")}.mp4`);
 
 const HERO_CLIPS: Clip[] = [

@@ -303,6 +303,9 @@ export function LocalClips({ srcs, className = "" }: { srcs: string[]; className
     if (!box || !srcs.length || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const FADE = 0.4; // segundos antes del final en que entra el siguiente
+    // Móvil (pantalla estrecha): versión de 1280 px, más ligera para datos; el resto, la HD de 1920 px (en hd/).
+    const hd = innerWidth >= 768;
+    const srcOf = (k: number) => (hd ? srcs[k].replace(/\/([^/]+)$/, "/hd/$1") : srcs[k]);
     let i = Math.floor(Math.random() * srcs.length); // cada visita empieza en un corte distinto
     const vids = [0, 1].map(() => {
       const v = document.createElement("video");
@@ -313,8 +316,8 @@ export function LocalClips({ srcs, className = "" }: { srcs: string[]; className
       return v;
     });
     let cur = 0;
-    vids[0].src = srcs[i];
-    vids[1].src = srcs[(i + 1) % srcs.length];
+    vids[0].src = srcOf(i);
+    vids[1].src = srcOf((i + 1) % srcs.length);
 
     const start = (n: number) => {
       const v = vids[n];
@@ -335,7 +338,7 @@ export function LocalClips({ srcs, className = "" }: { srcs: string[]; className
       window.setTimeout(() => {
         v.removeAttribute("data-ready");
         v.pause();
-        v.src = srcs[(i + 1) % srcs.length];
+        v.src = srcOf((i + 1) % srcs.length);
       }, 600);
     };
     const handlers = vids.map((v, n) => {
