@@ -21,11 +21,11 @@ export const RETURNING: Warrior[] = [
   { name: "Rodro", phrase: "The moment has arrived", ig: "hwrodro", photo: "/sites/cslunited/teaser/rodro.jpg", date: "2026-12-17", x: 33.5, xm: 24, g: 70, gm: 66, h: 16 },
   { name: "Sheiki", phrase: "We knew that", ig: "sheiki._", photo: "/sites/cslunited/teaser/sheiki.jpg", date: "2026-12-17", x: 66.4, xm: 76, g: 70, gm: 66, h: 16 },
   { name: "Naydelin", phrase: "One Day", ig: "naydemonss", photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 10 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 10 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 5 },
+  { name: "Angarita", phrase: "We Learned", ig: null, photo: "/sites/cslunited/teaser/angarita.jpg", date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 10 },
+  { name: "Fobos", phrase: "We grew up", ig: null, photo: "/sites/cslunited/teaser/fobos.jpg", date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 5 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-22", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 5 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 7 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-24", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 7 },
+  { name: "Kenshi", phrase: "But we remained", ig: null, photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-24", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 7 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 13.2, xm: 20, g: 84.1, gm: 86, h: 18 },
   { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 80, g: 84.1, gm: 86, h: 18 },
 ];
@@ -55,7 +55,7 @@ async function withDrivePhotos(): Promise<Warrior[]> {
     // Las fotos ya recortadas a mano (en /public) ganan; el Drive rellena los portales que faltan.
     return RETURNING.map((w, i) => {
       const d = drive.get(i);
-      return w.photo || !d ? w : { ...w, name: d.name, ig: d.ig, photo: d.photo };
+      return w.photo || !d ? w : { ...w, name: d.name, ig: d.ig ?? w.ig, photo: d.photo };
     });
   } catch {
     return RETURNING;
