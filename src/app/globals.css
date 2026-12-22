@@ -302,6 +302,9 @@ html:has(.video-dialog[open]) { overflow: hidden; }
   transition: opacity 0.35s ease; /* entre cortes: fundido rápido, como un corte de edición */
 }
 .bg-videos iframe[data-ready] { opacity: 1; }
+/* Cortes propios (v3): llenan la caja y se funden al relevarse. */
+.bg-videos video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.bg-videos video[data-ready] { opacity: 1; }
 
 
 /* ===== Página de suspense: la escena de la historia de Rodro a pantalla completa, con portales encima ===== */
@@ -593,4 +596,4 @@ a.return-card:hover img { scale: 1.06; }
 @keyframes judge-q { 0%, 100% { opacity: 0.75; } 45% { opacity: 1; } }
 /* La foto de respaldo de la portada se apaga en cuanto se ve un vídeo, para no superponerse. */
 .hero-poster { transition: opacity 0.6s; }
-.hero-poster:has(~ .bg-videos iframe[data-ready]) { opacity: 0; }
+.hero-poster:has(~ .bg-videos [data-ready]) { opacity: 0; }

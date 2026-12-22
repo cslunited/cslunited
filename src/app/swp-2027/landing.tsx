@@ -6,7 +6,7 @@ import { ImageTrail } from "./image-trail";
 import { Scramble } from "./scramble";
 import { Ticker } from "./ticker";
 import { VenueMap } from "./venue-map";
-import { BackgroundVideos, type Clip, REEL, VideoButton, VideoDialog, YouTubeFacade } from "./video";
+import { type Clip, LocalClips, REEL, VideoButton, VideoDialog, YouTubeFacade } from "./video";
 
 // Inicio de la SWP 2027 (hora de Lima). Con null se muestra "Fecha por anunciar".
 const EVENT_DATE: string | null = "2027-07-28T00:00:00-05:00";
@@ -20,6 +20,9 @@ const YOUTUBE = "https://www.youtube.com/@csl.united";
 // Si CSL quita la reclamación en YouTube Studio, se puede volver a usar AFTERMOVIE en la tarjeta grande.
 const AFTERMOVIE = { id: "Q98QmpiydDY", title: "Aftermovie Shuffle Warriors Perú 2025" };
 // Cortes de baile de las batallas 2025 (segundos), sin intros, pausas ni votaciones. Elegidos con los fotogramas de muestra de YouTube.
+// Portada: 27 cortes de 10 s de los top 8 de la SWP 2025 (1vs1 y 2vs2, canal de CSL United), alternando categorías.
+const HERO_SRCS = Array.from({ length: 27 }, (_, i) => `/sites/cslunited/clips/${String(i + 1).padStart(2, "0")}.mp4`);
+
 const HERO_CLIPS: Clip[] = [
   { id: "4EEGwbHnV4g", start: 30, end: 42 }, // Final 1vs1
   { id: "ZDCgo_dMIgw", start: 14, end: 26 }, // Final 2vs2
@@ -277,7 +280,7 @@ export async function Landing() {
         {/* Foto de respaldo: se ve si el vídeo no carga (bloqueadores, ahorro de datos, reducir movimiento). */}
         {/* eslint-disable-next-line @next/next/no-img-element -- fondo decorativo */}
         <img src="/sites/cslunited/portada.jpg" alt="" className="hero-poster absolute inset-0 -z-20 size-full object-cover object-[50%_30%] opacity-60 mix-blend-luminosity" />
-        <BackgroundVideos clips={HERO_CLIPS} className="-z-20 opacity-60 mix-blend-luminosity" />
+        <LocalClips srcs={HERO_SRCS} className="-z-20 opacity-60 mix-blend-luminosity" />
         <ImageTrail images={TRAIL_PHOTOS} gap={70} />
 
         <h1 className="relative">

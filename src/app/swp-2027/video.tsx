@@ -288,3 +288,73 @@ export function VideoDialog({ reel }: { reel: Clip[] }) {
     </dialog>
   );
 }
+
+/**
+ * Cortes de baile propios (MP4 en /public, sin YouTube: nunca aparecen sus botones ni subtítulos, y los bloqueadores
+ * no los cortan). Dos <video> se turnan con un fundido: el siguiente se carga mientras suena el actual.
+ * Con "reducir movimiento" o ahorro de datos no se carga: queda la foto de la portada.
+ */
+export function LocalClips({ srcs, className = "" }: { srcs: string[]; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const box = ref.current;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!box || !srcs.length || saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const FADE = 0.4; // segundos antes del final en que entra el siguiente
+    let i = Math.floor(Math.random() * srcs.length); // cada visita empieza en un corte distinto
+    const vids = [0, 1].map(() => {
+      const v = document.createElement("video");
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.setAttribute("aria-hidden", "true");
+      return v;
+    });
+    let cur = 0;
+    vids[0].src = srcs[i];
+    vids[1].src = srcs[(i + 1) % srcs.length];
+
+    const start = (n: number) => {
+      const v = vids[n];
+      v.currentTime = 0;
+      v.play().then(
+        () => v.setAttribute("data-ready", ""),
+        () => {}, // autoplay bloqueado: queda la foto
+      );
+    };
+    const onTime = (n: number) => () => {
+      const v = vids[n];
+      if (n !== cur || !v.duration || (!v.ended && v.duration - v.currentTime > FADE)) return;
+      // Relevo: entra el siguiente encima y el anterior, ya tapado, carga el que va después.
+      cur = 1 - n;
+      vids[cur].style.zIndex = String(Number(v.style.zIndex || 0) + 1);
+      start(cur);
+      i = (i + 1) % srcs.length;
+      window.setTimeout(() => {
+        v.removeAttribute("data-ready");
+        v.pause();
+        v.src = srcs[(i + 1) % srcs.length];
+      }, 600);
+    };
+    const handlers = vids.map((v, n) => {
+      const h = onTime(n);
+      v.addEventListener("timeupdate", h);
+      v.addEventListener("ended", h); // por si timeupdate no llegó a tiempo
+      return h;
+    });
+    box.append(...vids);
+    start(0);
+    return () => {
+      vids.forEach((v, n) => {
+        v.removeEventListener("timeupdate", handlers[n]);
+        v.removeEventListener("ended", handlers[n]);
+        v.pause();
+        v.remove();
+      });
+    };
+  }, [srcs]);
+
+  return <div ref={ref} aria-hidden className={`bg-videos absolute inset-0 overflow-hidden ${className}`} />;
+}
