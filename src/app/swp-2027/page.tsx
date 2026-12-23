@@ -11,7 +11,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Shuffle Warriors Perú 2027 · CSL United",
-  description: "Shuffle Warriors Perú 2027, 4ta edición, del 28 de julio al 3 de agosto: meet up, rave, workshops y torneo de Cutting Shapes, Shuffle, Open Style y Fem en Lima. Organiza CSL United.",
+  description: "Shuffle Warriors Perú 2027, 5ta edición, del 28 de julio al 3 de agosto: meet up, rave, workshops y torneo de Cutting Shapes, Shuffle, Open Style y Fem en Lima. Organiza CSL United.",
 };
 
 const launched = () => Date.now() >= LAUNCH.getTime();
