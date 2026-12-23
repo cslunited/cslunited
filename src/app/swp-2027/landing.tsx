@@ -109,12 +109,12 @@ const history = [
   { year: "2023", text: "Las previas de la SWP reúnen por primera vez a las comunidades del país." },
   { year: "2024", text: "Primera edición: tres días en Lima con comunidades y jurado de Colombia, Chile y Argentina." },
   { year: "2025", text: "Cinco días, del 31 de julio al 4 de agosto: meet up en la Plaza La Bandera, rave en Miraflores, workshops y torneo en Ojo Studio Lab y masterclasses con profesores de España y Brasil. 12 países." },
-  { year: "2027", text: "Volvemos. Más grande, en Lima." },
+  { year: "2027", text: "4ta edición, del 28 de julio al 3 de agosto en Lima. Volvemos más grandes." },
 ];
 
 const faqs = [
   { q: "¿Cuánto cuesta?", a: "Los precios de 2027 se anunciarán en Instagram. Como referencia, en 2025 el Battle Pass costó de S/ 140 a S/ 180 según el tramo de preventa, y había entradas sueltas desde S/ 25." },
-  { q: "¿Cuánto dura el evento?", a: "La edición 2025 duró cinco días: meet up, rave, workshops, un día entero de torneo y masterclasses post evento. Publicaremos el cronograma 2027 con las fechas." },
+  { q: "¿Cuánto dura el evento?", a: "Siete días, del 28 de julio al 3 de agosto de 2027: meet up, rave, workshops, batallas y más. Publicaremos el cronograma con el detalle de cada día." },
   { q: "Vengo de otra ciudad o país, ¿dónde me quedo?", a: "Escríbenos por DM a @csl.united y te ayudamos a coordinar alojamiento y viaje con otros asistentes." },
   { q: "¿Cómo me inscribo?", a: "Las inscripciones se abrirán por nuestras redes. Síguenos en Instagram para enterarte primero." },
 ];
@@ -239,7 +239,7 @@ export async function Landing() {
         <p className={`${display} date-intro-text text-[clamp(4rem,17vw,15rem)] leading-none text-white`}>28.07.27</p>
       </div>
       <p aria-hidden className="date-intro-caption fixed inset-x-0 bottom-[14svh] z-[101] text-center text-xs font-bold uppercase tracking-[0.35em] text-[#eecf8f] sm:text-sm">
-        Shuffle Warriors Perú · Lima
+        Shuffle Warriors Perú · 4ta edición · Lima
       </p>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#140306]/80 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3" aria-label="Principal">
@@ -303,7 +303,8 @@ export async function Landing() {
         </h1>
         <p className="rise max-w-md text-base font-semibold text-white [text-shadow:0_2px_14px_rgb(20_3_6/0.85)] sm:text-lg" style={{ "--d": "700ms" } as React.CSSProperties}>
           <span className={`${display} block text-2xl tracking-[0.12em] text-[#eecf8f] sm:text-3xl`}>Welcome to the future</span>
-          <span className="mt-2 block">Shuffle Warriors Perú · Lima. El torneo de Cutting Shapes y Shuffle de CSL United.</span>
+          <span className="mt-2 block text-sm font-extrabold uppercase tracking-[0.12em] sm:text-base sm:tracking-[0.2em]">4ta edición · 28.07 – 03.08 · Lima</span>
+          <span className="mt-1 block text-balance">El torneo de Cutting Shapes y Shuffle de CSL United.</span>
         </p>
         <div className="rise" style={{ "--d": "850ms" } as React.CSSProperties}>
           <Countdown target={EVENT_DATE} />
@@ -332,7 +333,7 @@ export async function Landing() {
             previas de 2023, cada edición reúne a bailarines de todo el país y de fuera.
           </p>
           <p className="max-w-prose text-white/80">
-            En 2027 volvemos con jueces invitados, los DJs de la comunidad y varios días de batallas, aprendizaje y pista llena.
+            En 2027 volvemos con jueces invitados, los DJs de la comunidad y siete días de batallas, aprendizaje y pista llena.
           </p>
           <p className="font-semibold text-[#eecf8f]">Comunidad, respeto y ganas de bailar.</p>
         </div>
