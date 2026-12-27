@@ -28,11 +28,11 @@ export const RETURNING: Warrior[] = [
   { name: "Naydelin", phrase: "One Day", ig: "naydemonss", photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 11 },
   { name: "Angarita", phrase: "We Learned", ig: "carlos.angarita1", photo: "/sites/cslunited/teaser/angarita.jpg", date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 11 },
   { name: "Fobos", phrase: "We grew up", ig: "fobos_nightsoul", photo: "/sites/cslunited/teaser/fobos.jpg", date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 7 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-23", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 7 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-24", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 8 },
+  { name: "Alison", phrase: "We are Here", ig: null, photo: "/sites/cslunited/teaser/alison.jpg", date: "2026-12-23", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 7 },
+  { name: "Gabo", phrase: "And Now", ig: null, photo: "/sites/cslunited/teaser/gabo.jpg", date: "2026-12-24", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 8 },
   { name: "Kenshi", phrase: "But we remained", ig: "kenshi.shuffler", photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-22", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 8 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-25", x: 13.2, xm: 16, g: 76, gm: 82, h: 21 },
-  { name: null, phrase: null, ig: null, photo: null, date: "2026-12-26", x: 86.7, xm: 84, g: 76, gm: 82, h: 21 },
+  { name: "Zea", phrase: "Strong and United", ig: null, photo: "/sites/cslunited/teaser/zea.jpg", date: "2026-12-25", x: 13.2, xm: 16, g: 76, gm: 82, h: 21 },
+  { name: "Elvis", phrase: "Some People Left us", ig: null, photo: "/sites/cslunited/teaser/elvis.jpg", date: "2026-12-26", x: 86.7, xm: 84, g: 76, gm: 82, h: 21 },
 ];
 
 // Carpeta pública Fotos_SneakPeak del Drive de CSL. Cada foto "NN_NOMBRE@ig.jpg" abre el portal NN
