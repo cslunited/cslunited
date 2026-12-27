@@ -4,16 +4,15 @@ import { GlitchPhrase } from "./teaser-phrase";
 /*
  * Página de suspense hasta el lanzamiento de la web. Fondo: la escena de la primera historia (Rodro),
  * ampliada a pantalla completa con el portal central vacío para la persona principal.
- * Doce portales se abren solos hasta el reencuentro (27 dic): ahí el portal central abre el teaser.
+ * Doce portales se abren solos hasta el reencuentro (27 dic): ahí el portal central lleva al teaser.
  */
 
 export const REUNION = "2026-12-27T12:00:00-05:00"; // mediodía de Lima; si cambia, cámbialo también en src/proxy.ts
 // Título del portal: la frase final ilegible; el día del reencuentro, desde las 00:00, se arma letra a letra hasta REUNION.
 export const FINAL_START = "2026-12-27T00:00:00-05:00";
 export const FINAL_PHRASE = "Before the eyes of the world";
-// Teaser: código del reel de Instagram (instagram.com/reel/<código>/) o, mejor, el .mp4 en /public (se reproduce solo, sin clic extra).
-const TEASER: string | null = null;
-const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia tras el teaser
+const TEASER = "https://www.youtube.com/watch?v=5k-6uwpLO48"; // estreno: el portal central lleva aquí
+const LAUNCH_LABEL = "26.02"; // fecha de apertura de la web que se anuncia al volver del teaser
 // Fondo: escena de las historias expandida (Higgsfield). PC 2560x1440 y móvil 768x1376; las proporciones están en globals.css (.scene).
 export const SCENE_PC = "/sites/cslunited/teaser/escena-pc.jpg";
 export const SCENE_MOVIL = "/sites/cslunited/teaser/escena-movil.jpg";
@@ -28,13 +27,13 @@ export const RETURNING: Warrior[] = [
   { name: "Naydelin", phrase: "One Day", ig: "naydemonss", photo: "/sites/cslunited/teaser/naydelin.jpg", date: "2026-12-18", x: 21.9, xm: 14, g: 64.4, gm: 60, h: 11 },
   { name: "Angarita", phrase: "We Learned", ig: "carlos.angarita1", photo: "/sites/cslunited/teaser/angarita.jpg", date: "2026-12-20", x: 78, xm: 86, g: 64.4, gm: 60, h: 11 },
   { name: "Fobos", phrase: "We grew up", ig: "fobos_nightsoul", photo: "/sites/cslunited/teaser/fobos.jpg", date: "2026-12-21", x: 39.3, xm: 34, g: 59.7, gm: 56, h: 7 },
-  { name: "Alison", phrase: "We are Here", ig: null, photo: "/sites/cslunited/teaser/alison.jpg", date: "2026-12-23", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 7 },
-  { name: "Gabo", phrase: "And Now", ig: null, photo: "/sites/cslunited/teaser/gabo.jpg", date: "2026-12-24", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 8 },
+  { name: "Alison", phrase: "We are Here", ig: "alisonleyn", photo: "/sites/cslunited/teaser/alison.jpg", date: "2026-12-23", x: 60.6, xm: 66, g: 59.7, gm: 56, h: 7 },
+  { name: "Gabo", phrase: "And Now", ig: "gvbozz_", photo: "/sites/cslunited/teaser/gabo.jpg", date: "2026-12-24", x: 28.7, xm: 22, g: 61.1, gm: 57.5, h: 8 },
   { name: "Kenshi", phrase: "But we remained", ig: "kenshi.shuffler", photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-22", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 8 },
-  { name: "Zea", phrase: "Strong and United", ig: null, photo: "/sites/cslunited/teaser/zea.jpg", date: "2026-12-25", x: 13.2, xm: 16, g: 76, gm: 82, h: 21 },
-  { name: "Elvis", phrase: "Some People Left us", ig: null, photo: "/sites/cslunited/teaser/elvis.jpg", date: "2026-12-26", x: 86.7, xm: 84, g: 76, gm: 82, h: 21 },
-  { name: "Mariano", phrase: "Before the eyes of the world", ig: null, photo: "/sites/cslunited/teaser/mariano.jpg", date: "2026-12-26", x: 42.3, xm: 37, g: 66, gm: 63, h: 12.5 },
-  { name: "Bash", phrase: "Once again", ig: null, photo: "/sites/cslunited/teaser/bash.jpg", date: "2026-12-26", x: 57.4, xm: 63.5, g: 66, gm: 63, h: 12.5 },
+  { name: "Zea", phrase: "Strong and United", ig: "zea___jg", photo: "/sites/cslunited/teaser/zea.jpg", date: "2026-12-25", x: 13.2, xm: 16, g: 76, gm: 82, h: 21 },
+  { name: "Elvis", phrase: "Some People Left us", ig: "elvis.__.bugalu", photo: "/sites/cslunited/teaser/elvis.jpg", date: "2026-12-26", x: 86.7, xm: 84, g: 76, gm: 82, h: 21 },
+  { name: "Mariano", phrase: "Before the eyes of the world", ig: "mawano_pz", photo: "/sites/cslunited/teaser/mariano.jpg", date: "2026-12-26", x: 42.3, xm: 37, g: 66, gm: 63, h: 12.5 },
+  { name: "Bash", phrase: "Once again", ig: "_bashito_", photo: "/sites/cslunited/teaser/bash.jpg", date: "2026-12-26", x: 57.4, xm: 63.5, g: 66, gm: 63, h: 12.5 },
 ];
 
 // Carpeta pública Fotos_SneakPeak del Drive de CSL. Cada foto "NN_NOMBRE@ig.jpg" abre el portal NN
@@ -102,8 +101,8 @@ export function Gate({ w, open }: { w: Warrior; open: boolean }) {
   );
 }
 
-/** `now`/`teaserId` solo los fuerza la vista previa (/swp-2027/preview/suspense?fecha=…). */
-export async function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: string | null }) {
+/** `now` solo lo fuerza la vista previa (/swp-2027/preview/suspense?fecha=…). */
+export async function Teaser({ now }: { now?: number }) {
   const t = now ?? nowMs();
   const reunited = isPast(REUNION, t);
   const warriors = await withDrivePhotos();
@@ -122,14 +121,14 @@ export async function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: 
         {warriors.map((w) => (
           <Gate key={w.x} w={w} open={isOpen(w)} />
         ))}
-        <CenterPortal reunited={reunited} reunion={REUNION} teaser={reunited ? teaser : null} launchLabel={LAUNCH_LABEL} />
+        <CenterPortal reunion={REUNION} teaser={TEASER} launchLabel={LAUNCH_LABEL} now={now} />
       </div>
 
-      <p className="absolute inset-x-0 top-[9svh] z-[90] px-5 text-center text-[clamp(1.2rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/95 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
-        <GlitchPhrase finalPhrase={FINAL_PHRASE} start={FINAL_START} end={REUNION} />
+      <p className="crossing-fade absolute inset-x-0 top-[9svh] z-[90] px-5 text-center text-[clamp(1.2rem,2.6vw,2rem)] font-medium italic tracking-wide text-white/95 [text-shadow:0_2px_20px_rgb(0_0_0/0.5)]">
+        <GlitchPhrase finalPhrase={FINAL_PHRASE} start={FINAL_START} end={REUNION} now={now} />
       </p>
 
-      <div className="absolute inset-x-0 bottom-[3svh] z-[90] flex flex-col items-center gap-2 px-5 text-center">
+      <div className="crossing-fade absolute inset-x-0 bottom-[3svh] z-[90] flex flex-col items-center gap-2 px-5 text-center">
         <p className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.3em] text-[#eecf8f] [text-shadow:0_1px_12px_rgb(0_0_0/0.7)]">
           {opened}/{warriors.length} portales abiertos
         </p>

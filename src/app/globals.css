@@ -359,30 +359,27 @@ a.gate-door:hover .gate-light, a.gate-door:focus-visible .gate-light { box-shado
 @media (orientation: portrait) { .gate-center { left: 42.06%; top: 36.77%; width: 16.28%; height: 17.59%; } }
 .is-sealed.gate-center { animation: sealed 3s ease-in-out infinite; }
 @keyframes sealed { 50% { box-shadow: 0 0 60px 20px rgb(255 255 255 / 0.35); } }
-/* Cruzar el portal: la escena se acerca al portal central mientras todo se funde a blanco; el teaser aparece desde el blanco. */
+/* Cruzar el portal: la escena se acerca al portal central mientras todo se funde a blanco (respaldo si no va el video). */
 .gate-center.is-enterable { border: 0; background: transparent; transition: box-shadow 0.4s; }
 .gate-center.is-enterable:hover, .gate-center.is-enterable:focus-visible { box-shadow: 0 0 80px 30px rgb(255 255 255 / 0.55); outline: none; }
-.scene { transform-origin: 49.75% 47%; transition: scale 1.3s cubic-bezier(0.7, 0, 0.84, 0); }
-.scene.is-entering { scale: 9; }
+.scene { transform-origin: 49.75% 47%; }
+.scene.is-entering { scale: 9; transition: scale 1.3s cubic-bezier(0.7, 0, 0.84, 0); } /* la vuelta es instantánea */
 @media (orientation: portrait) { .scene { transform-origin: 50.1% 46.5%; } .scene.is-entering { scale: 7; } }
 .enter-flash { position: fixed; inset: 0; z-index: 200; pointer-events: none; background: #fff; animation: flash-in 1.3s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
 @keyframes flash-in { from { opacity: 0; } }
-.teaser-dialog::backdrop { background: #000; animation: from-white 1s ease-out; }
-.teaser-dialog[open] { animation: teaser-in 0.9s 0.25s ease-out both; }
-@keyframes from-white { from { background: #fff; } }
-@keyframes teaser-in { from { opacity: 0; scale: 0.94; } }
+.crossing-fade { transition: opacity 300ms; }
+.is-crossing .crossing-fade { opacity: 0; pointer-events: none; }
 .gate-center-label { position: absolute; inset-inline: 0; top: 23%; z-index: 95; text-align: center; }
 @media (orientation: portrait) { .gate-center-label { top: 30%; } }
 
-/* Destello al terminar el teaser (y al entrar a la landing). */
-.portal-flash, .landing-flash { position: fixed; inset: 0; z-index: 200; pointer-events: none; background: #fff; animation: flash-out 1.4s ease-out forwards; }
+/* Destello al entrar a la landing. */
+.landing-flash { position: fixed; inset: 0; z-index: 200; pointer-events: none; background: #fff; animation: flash-out 1.4s ease-out forwards; }
 @keyframes flash-out { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
   .gate-light, .is-open .gate-light, .is-sealed.gate-center { animation: none; }
-  .scene { transition: none; }
-  .enter-flash, .teaser-dialog[open], .teaser-dialog::backdrop { animation: none; }
-  .portal-flash, .landing-flash { animation-duration: 1ms; }
+  .enter-flash { animation: flash-in 400ms linear forwards; } /* solo fundido, sin zoom ni video */
+  .landing-flash { animation-duration: 1ms; }
 }
 
 /* ===== Landing: capítulos del reencuentro ===== */

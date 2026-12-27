@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 // Letras, runas y símbolos tipo Wingdings (solo de presentación de texto, nada que el sistema pinte como emoji).
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>*ᚠᚢᚦᚨᚱᚲᚷᚹᚺᛃᛇᛉᛋᛏᛒᛖᛗᛚᛞᛟ◆◇◈◉◊○◐◑◒◓◬◭◮⌖⌗⌘⌬⍜⍟⏃⏄⏚⎈⎔⟁⟐⧖⧫⨀⨁⨂⨷⫷⫸∴∵⊕⊗⊘⋈⌁⌇⍎⍕⏁";
@@ -18,7 +18,7 @@ export function revealedCount(len: number, now: number, start: number, end: numb
  * Título del portal: la frase final, ilegible y glitcheándose sin parar (letras, runas y símbolos). Desde `start`
  * (00:00 del reencuentro) sus letras se van fijando parejas hasta `end` (el mediodía), cuando ya se lee entera.
  */
-export function GlitchPhrase({ finalPhrase, start, end, className = "" }: { finalPhrase: string; start: string; end: string; className?: string }) {
+export function GlitchPhrase({ finalPhrase, start, end, now, className = "" }: { finalPhrase: string; start: string; end: string; now?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -26,8 +26,9 @@ export function GlitchPhrase({ finalPhrase, start, end, className = "" }: { fina
     if (!el) return;
     const s = Date.parse(start);
     const e = Date.parse(end);
+    const offset = now === undefined ? 0 : now - Date.now(); // hora simulada de la vista previa
     const tick = () => {
-      const n = revealedCount(finalPhrase.length, Date.now(), s, e);
+      const n = revealedCount(finalPhrase.length, Date.now() + offset, s, e);
       // Las ya fijadas a veces también parpadean, para que siga glitcheado hasta el final.
       el.textContent = [...finalPhrase]
         .map((c, i) => (c === " " || (i < n && Math.random() > 0.04) ? c : reduced() ? "▒" : glyph()))
@@ -36,7 +37,7 @@ export function GlitchPhrase({ finalPhrase, start, end, className = "" }: { fina
     tick();
     const id = window.setInterval(tick, reduced() ? 60_000 : 70);
     return () => clearInterval(id);
-  }, [finalPhrase, start, end]);
+  }, [finalPhrase, start, end, now]);
 
   return (
     <span ref={ref} aria-hidden className={`glitch ${className}`}>
@@ -47,19 +48,8 @@ export function GlitchPhrase({ finalPhrase, start, end, className = "" }: { fina
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Cuenta atrás hasta `to` (DD:HH:MM:SS). Antes de hidratar muestra `fallback`. */
-export function ReunionCountdown({ to, fallback }: { to: string; fallback: string }) {
-  const [left, setLeft] = useState<number | null>(null);
-
-  useEffect(() => {
-    const target = Date.parse(to);
-    const tick = () => setLeft(Math.max(0, target - Date.now()));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [to]);
-
-  if (left === null) return <>{fallback}</>;
+/** Cuenta atrás (DD:HH:MM:SS) de los `left` milisegundos que faltan. */
+export function ReunionCountdown({ left }: { left: number }) {
   const s = Math.floor(left / 1000);
   const d = Math.floor(s / 86400);
   return (
