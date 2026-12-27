@@ -4,7 +4,7 @@ import { GlitchPhrase } from "./teaser-phrase";
 /*
  * Página de suspense hasta el lanzamiento de la web. Fondo: la escena de la primera historia (Rodro),
  * ampliada a pantalla completa con el portal central vacío para la persona principal.
- * Diez portales se abren solos, uno al día, hasta el reencuentro (27 dic): ahí el portal central abre el teaser.
+ * Doce portales se abren solos hasta el reencuentro (27 dic): ahí el portal central abre el teaser.
  */
 
 export const REUNION = "2026-12-27T12:00:00-05:00"; // mediodía de Lima; si cambia, cámbialo también en src/proxy.ts
@@ -33,6 +33,8 @@ export const RETURNING: Warrior[] = [
   { name: "Kenshi", phrase: "But we remained", ig: "kenshi.shuffler", photo: "/sites/cslunited/teaser/kenshi.jpg", date: "2026-12-22", x: 71.2, xm: 78, g: 61.1, gm: 57.5, h: 8 },
   { name: "Zea", phrase: "Strong and United", ig: null, photo: "/sites/cslunited/teaser/zea.jpg", date: "2026-12-25", x: 13.2, xm: 16, g: 76, gm: 82, h: 21 },
   { name: "Elvis", phrase: "Some People Left us", ig: null, photo: "/sites/cslunited/teaser/elvis.jpg", date: "2026-12-26", x: 86.7, xm: 84, g: 76, gm: 82, h: 21 },
+  { name: "Mariano", phrase: "Before the eyes of the world", ig: null, photo: "/sites/cslunited/teaser/mariano.jpg", date: "2026-12-26", x: 42.3, xm: 37, g: 66, gm: 63, h: 12.5 },
+  { name: "Bash", phrase: "Once again", ig: null, photo: "/sites/cslunited/teaser/bash.jpg", date: "2026-12-26", x: 57.4, xm: 63.5, g: 66, gm: 63, h: 12.5 },
 ];
 
 // Carpeta pública Fotos_SneakPeak del Drive de CSL. Cada foto "NN_NOMBRE@ig.jpg" abre el portal NN
@@ -118,7 +120,7 @@ export async function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: 
           <img src={SCENE_PC} alt="" className="absolute inset-0 size-full" fetchPriority="high" />
         </picture>
         {warriors.map((w) => (
-          <Gate key={w.date} w={w} open={isOpen(w)} />
+          <Gate key={w.x} w={w} open={isOpen(w)} />
         ))}
         <CenterPortal reunited={reunited} reunion={REUNION} teaser={reunited ? teaser : null} launchLabel={LAUNCH_LABEL} />
       </div>
@@ -129,7 +131,7 @@ export async function Teaser({ now, teaser = TEASER }: { now?: number; teaser?: 
 
       <div className="absolute inset-x-0 bottom-[3svh] z-[90] flex flex-col items-center gap-2 px-5 text-center">
         <p className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.3em] text-[#eecf8f] [text-shadow:0_1px_12px_rgb(0_0_0/0.7)]">
-          {opened}/10 portales abiertos
+          {opened}/{warriors.length} portales abiertos
         </p>
         <a
           href="https://www.instagram.com/csl.united/"

@@ -428,7 +428,7 @@ export function LandingV2() {
 
       <Chapter n={2} id="volvieron" title="Los que volvieron">
         <p className="reveal mt-4 max-w-prose text-white/75">
-          Diez de la comunidad cruzaron el portal para el reencuentro. Toca un portal para ver su Instagram.
+          Doce de la comunidad cruzaron el portal para el reencuentro. Toca un portal para ver su Instagram.
         </p>
         <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {RETURNING.map((w, i) => (
